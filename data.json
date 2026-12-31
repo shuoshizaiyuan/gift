@@ -2,7 +2,23 @@
   "page": {
     "title": "有一份礼物，在等你",
     "from": "—— 一个挂念你的人",
-    "updated": "2026-12-31 23:45"
+    "updated": "2027-01-01 04:20",
+    "letterText": "见字如面",
+    "sealText": "礼",
+    "tapText": "轻触拆开",
+    "codeLabel": "礼物提取码",
+    "codeTip": "复制整段信息，打开淘宝会自动识别",
+    "passLabel": "安全口令",
+    "steps": [
+      "点下面按钮，复制领取信息",
+      "打开淘宝 App，等它自动弹出礼物",
+      "没弹的话，把提取码或链接粘贴进搜索框"
+    ],
+    "copyText": "复制领取信息",
+    "copyOk": "领取信息已复制，打开淘宝即可",
+    "waitTitle": "还在准备中",
+    "waitTip": "过一会儿再来看看",
+    "refreshText": "刷新看看"
   },
   "gifts": [
     {
@@ -13,7 +29,7 @@
       "code": "DJFAA",
       "passcode": "",
       "link": "https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD",
-      "raw": "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开淘宝App自动识别"
+      "raw": "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开 淘宝App自动识别"
     }
   ]
 }
