@@ -168,14 +168,15 @@
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
   }
 
-  /* ---------- 欧包贴纸 · 从角落卷起掀开（canvas 绘制，揭开前纯空白） ---------- */
+  /* ---------- 欧包贴纸 · 从右下角掀起一个角（canvas 绘制，揭开前纯空白） ---------- */
   .peel-wrap{margin:0 -10px 14px;}
   .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
   .peel-row + .peel-row{margin-top:12px;}
   .peel-item{position:relative;}
   .peel-row.top .peel-item{flex:0 0 46%;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
-  .peel-item .stk{display:block; width:100%; height:auto;}
+  /* 画布四周各留 100px 余量给掀起的角外溢（见 JS 的 STK_PAD），负外边距抵消，排版尺寸与原来一致 */
+  .peel-item .stk{display:block; width:calc(100% * 580 / 380); height:auto; margin:calc(-100% * 100 / 380);}
 
   #toast{
     position:fixed; left:50%; bottom:44px; transform:translate(-50%, 20px); z-index:99;
@@ -293,13 +294,14 @@
 
   function stickerItem(n){
     return '<div class="peel-item">'
-         +   '<canvas class="stk" data-src="img/b' + n + '.webp" width="380" height="250"></canvas>'
+         +   '<canvas class="stk" data-src="img/b' + n + '.webp" width="580" height="440"></canvas>'
          + '</div>';
   }
 
-  /* ---------- 贴纸卷起揭开 ---------- */
+  /* ---------- 贴纸掀起一个角 ---------- */
   var STK = [];
   var stkRaf = 0, stkStart = 0;
+  var STK_PAD = 100;          // 画布四周余量：掀起的角折回来会溢出贴纸边界，留出落点
 
   function clipHalf(poly, C, keepLess){
     var out = [];
@@ -324,66 +326,91 @@
     ctx.closePath();
   }
 
+  // 折线 x + y = S：从右下角 (P+w, P+h) 向顶左角推进。
+  // 折线右下侧 = 已揭开的贴纸；把这部分沿折线镜像过去 = 折回来的纸背（平面翻折，没有卷筒）。
   function drawSticker(st, t){
     if (!st.ready) return;
-    var w = st.w, h = st.h, ctx = st.ctx, tctx = st.tctx;
-    var bandMax = (w + h) * 0.7071 * 0.15;
-    var shMax = bandMax * 0.55;
-    var Cmax = (w + h) + (bandMax + shMax) * 1.4142 + 4;
-    var Cmin = -(bandMax + shMax) * 1.4142 - 4;
+    var ctx = st.ctx, P = STK_PAD, w = st.w, h = st.h, W = st.cw, H = st.ch;
+    ctx.clearRect(0, 0, W, H);
     var tt = Math.max(0, Math.min(1, t));
-    var C = Cmax + (Cmin - Cmax) * tt;
-    var band = bandMax * Math.pow(Math.sin(Math.PI * tt), 0.6);
-    var B = band * 1.4142;
-    var Sh = band * 0.55 * 1.4142;
+    if (tt <= 0) return;
 
-    ctx.clearRect(0, 0, w, h);
+    if (tt >= 1) {
+      ctx.save();
+      ctx.shadowColor = "rgba(140,90,45,.22)";
+      ctx.shadowBlur = 9;
+      ctx.shadowOffsetY = 4;
+      ctx.drawImage(st.img, P, P);
+      ctx.restore();
+      return;
+    }
+
+    var S0 = 2 * P + w + h;                 // 折线正好过右下角：一点没掀
+    var Smin = 2 * P - 2;                   // 折线越过左上角：整张掀完
+    var e = Math.pow(tt, 1.55);             // 前段慢：先只掀一个小角，越往后越快
+    var S = S0 + (Smin - S0) * e;
+    var d = (S0 - S) / 2;                   // 右下角到折线的距离
+
+    // 1) 已揭开的那部分贴纸（只画在折线右下侧，其余保持卡片底色 = 空白）
+    var rect = [[P,P],[P+w,P],[P+w,P+h],[P,P+h]];
+    var peeled = clipHalf(rect, S, false);
+    if (peeled.length >= 3) {
+      ctx.save();
+      tracePoly(ctx, peeled);
+      ctx.clip();
+      ctx.shadowColor = "rgba(140,90,45,.22)";
+      ctx.shadowBlur = 9;
+      ctx.shadowOffsetY = 4;
+      ctx.drawImage(st.img, P, P);
+      ctx.restore();
+    }
+    if (d < 0.5) return;
+
+    // 2) 纸背：只把折线外一小段（折回深度 HF）沿 x+y=S 镜像 → 掀回来的那个角。
+    //    被掀起的整张纸是往外拿走的，不叠回贴纸上，所以折角始终是一个不大的三角，不会越翻越大盖住整张。
+    var HF = 80, HG = Math.min(d, HF);
+    var fade = Math.max(0, Math.min(1, (d - HF) / 55));   // 折线走远后，纸背远端淡出（像被顺势拿走的纸）
+    var bandPoly = clipHalf(peeled, S + HF * 1.4142, true);
+    var f = st.fctx;
+    f.setTransform(1, 0, 0, 1, 0, 0);
+    f.clearRect(0, 0, W, H);
+    if (bandPoly.length >= 3) {
+      f.save();
+      f.setTransform(0, -1, -1, 0, S, S);   // (x,y) -> (S-y, S-x)
+      tracePoly(f, bandPoly);
+      f.clip();
+      f.drawImage(st.mask, 0, 0);
+      f.restore();
+      // 纸背明暗：折痕处压一道暗线，紧挨折痕最亮，越往翘起的边越暖越沉
+      f.globalCompositeOperation = "source-in";
+      var fx = P + w - d, fy = P + h - d;   // 右下角在折线上的垂足
+      var g = f.createLinearGradient(fx, fy, fx - HG * 0.7071, fy - HG * 0.7071);
+      g.addColorStop(0.00, "#e4d5bb");
+      g.addColorStop(0.05, "#fffdf6");
+      g.addColorStop(0.32, "#fbf4e5");
+      g.addColorStop(0.66, "rgba(242,229,205," + (1 - 0.25 * fade).toFixed(3) + ")");
+      g.addColorStop(0.86, "rgba(228,211,180," + (1 - 0.72 * fade).toFixed(3) + ")");
+      g.addColorStop(1.00, "rgba(220,201,169," + (1 - 1.00 * fade).toFixed(3) + ")");
+      f.fillStyle = g;
+      f.fillRect(0, 0, W, H);
+      f.globalCompositeOperation = "source-over";
+    }
+
+    // 3) 折角的两层投影：贴边的一层紧、远处的一层软，落在已揭开的贴纸上
     ctx.save();
-    ctx.shadowColor = "rgba(140,90,45,.22)";
-    ctx.shadowBlur = 9;
-    ctx.shadowOffsetY = 4;
-    ctx.drawImage(st.img, 0, 0);
+    ctx.shadowColor = "rgba(110,70,30,.24)";
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetX = 1.5;
+    ctx.shadowOffsetY = 2.5;
+    ctx.drawImage(st.flap, 0, 0);
     ctx.restore();
-    if (tt >= 1) return;
-
-    var rect = [[0,0],[w,0],[w,h],[0,h]];
-    // 纸面：直接画在画布上（连同贴纸外那圈阴影一起盖成卡片底色，揭开前完全看不到轮廓）
-    var paper = clipHalf(rect, C, true);
-    if (paper.length >= 3) {
-      tracePoly(ctx, paper);
-      ctx.fillStyle = "#fffdf8";
-      ctx.fill();
-    }
-
-    // 卷边与投影：只画在贴纸轮廓内
-    tctx.clearRect(0, 0, w, h);
-    if (band > 0.4) {
-      var curl = clipHalf(clipHalf(rect, C + B, true), C, false);
-      if (curl.length >= 3) {
-        var g = tctx.createLinearGradient(C / 2, C / 2, (C + B) / 2, (C + B) / 2);
-        g.addColorStop(0, "#d6c8b0");
-        g.addColorStop(0.14, "#fffdf6");
-        g.addColorStop(0.42, "#f4ebdb");
-        g.addColorStop(0.72, "#d7c8ad");
-        g.addColorStop(1, "#b6a486");
-        tracePoly(tctx, curl);
-        tctx.fillStyle = g;
-        tctx.fill();
-      }
-      var sh = clipHalf(clipHalf(rect, C + B + Sh, true), C + B, false);
-      if (sh.length >= 3) {
-        var g2 = tctx.createLinearGradient((C + B) / 2, (C + B) / 2, (C + B + Sh) / 2, (C + B + Sh) / 2);
-        g2.addColorStop(0, "rgba(70,45,20,.28)");
-        g2.addColorStop(1, "rgba(70,45,20,0)");
-        tracePoly(tctx, sh);
-        tctx.fillStyle = g2;
-        tctx.fill();
-      }
-    }
-    tctx.globalCompositeOperation = "destination-in";
-    tctx.drawImage(st.mask, 0, 0);
-    tctx.globalCompositeOperation = "source-over";
-    ctx.drawImage(st.tmp, 0, 0);
+    ctx.save();
+    ctx.shadowColor = "rgba(110,70,30,.15)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 8;
+    ctx.drawImage(st.flap, 0, 0);
+    ctx.restore();
   }
 
   function startStickers(){
@@ -417,22 +444,23 @@
       (function(cv, idx){
         var img = new Image();
         var st = { cv: cv, img: img, ready: false, done: false, last: -1,
-                   delay: 0.5 + idx * 0.55, dur: 1.8,
-                   tmp: document.createElement("canvas"), mask: document.createElement("canvas") };
+                   delay: 0.5 + idx * 0.6, dur: 2.0,
+                   mask: document.createElement("canvas"), flap: document.createElement("canvas") };
         STK.push(st);
         img.onload = function(){
           var w = img.naturalWidth, h = img.naturalHeight;
-          cv.width = w; cv.height = h;
-          st.w = w; st.h = h;
-          st.tmp.width = w; st.tmp.height = h;
-          st.mask.width = w; st.mask.height = h;
+          var W = w + STK_PAD * 2, H = h + STK_PAD * 2;
+          cv.width = W; cv.height = H;
+          st.w = w; st.h = h; st.cw = W; st.ch = H;
+          st.mask.width = W; st.mask.height = H;
+          st.flap.width = W; st.flap.height = H;
           var mc = st.mask.getContext("2d");
-          mc.drawImage(img, 0, 0);
+          mc.drawImage(img, STK_PAD, STK_PAD);
           mc.globalCompositeOperation = "source-in";
           mc.fillStyle = "#000";
-          mc.fillRect(0, 0, w, h);
+          mc.fillRect(0, 0, W, H);
           st.ctx = cv.getContext("2d");
-          st.tctx = st.tmp.getContext("2d");
+          st.fctx = st.flap.getContext("2d");
           st.ready = true;
           drawSticker(st, 0);
           startStickers();
