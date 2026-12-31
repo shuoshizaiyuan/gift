@@ -168,32 +168,14 @@
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
   }
 
-  /* ---------- 欧包贴纸 · 空白到逐个揭开（遮罩直接作用于贴纸，揭开前完全透明） ---------- */
+  /* ---------- 欧包贴纸 · 从角落卷起掀开（canvas 绘制，揭开前纯空白） ---------- */
   .peel-wrap{margin:0 -10px 14px;}
   .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
   .peel-row + .peel-row{margin-top:12px;}
   .peel-item{position:relative;}
   .peel-row.top .peel-item{flex:0 0 46%;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
-  .peel-item picture{display:block;}
-  .peel-item .stk{display:block; width:100%; height:auto;
-    filter:drop-shadow(0 6px 9px rgba(140,90,45,.18));
-    -webkit-mask-image:linear-gradient(315deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
-    mask-image:linear-gradient(315deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
-    -webkit-mask-size:220% 220%; mask-size:220% 220%;
-    -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
-    -webkit-mask-position:0% 0%; mask-position:0% 0%;
-    animation:stkIn 2.4s linear forwards;
-  }
-  .peel-row.top .peel-item:nth-child(1) .stk{animation-delay:.5s;}
-  .peel-row.top .peel-item:nth-child(2) .stk{animation-delay:1.05s;}
-  .peel-row.bot .peel-item:nth-child(1) .stk{animation-delay:1.6s;}
-  .peel-row.bot .peel-item:nth-child(2) .stk{animation-delay:2.15s;}
-  .peel-row.bot .peel-item:nth-child(3) .stk{animation-delay:2.7s;}
-  @keyframes stkIn{
-    0%{-webkit-mask-position:0% 0%; mask-position:0% 0%;}
-    100%{-webkit-mask-position:100% 100%; mask-position:100% 100%;}
-  }
+  .peel-item .stk{display:block; width:100%; height:auto;}
 
   #toast{
     position:fixed; left:50%; bottom:44px; transform:translate(-50%, 20px); z-index:99;
@@ -311,14 +293,163 @@
 
   function stickerItem(n){
     return '<div class="peel-item">'
-         +   '<picture>'
-         +     '<source srcset="img/b' + n + '.webp" type="image/webp">'
-         +     '<img class="stk" src="img/b' + n + '.png" alt="" width="380" decoding="async">'
-         +   '</picture>'
+         +   '<canvas class="stk" data-src="img/b' + n + '.webp" width="380" height="250"></canvas>'
          + '</div>';
   }
 
+  /* ---------- 贴纸卷起揭开 ---------- */
+  var STK = [];
+  var stkRaf = 0, stkStart = 0;
+
+  function clipHalf(poly, C, keepLess){
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length];
+      var fa = a[0] + a[1] - C, fb = b[0] + b[1] - C;
+      var ina = keepLess ? fa <= 0 : fa >= 0;
+      var inb = keepLess ? fb <= 0 : fb >= 0;
+      if (ina) out.push(a);
+      if (ina !== inb) {
+        var r = fa / (fa - fb);
+        out.push([a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]);
+      }
+    }
+    return out;
+  }
+
+  function tracePoly(ctx, poly){
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (var i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+    ctx.closePath();
+  }
+
+  function drawSticker(st, t){
+    if (!st.ready) return;
+    var w = st.w, h = st.h, ctx = st.ctx, tctx = st.tctx;
+    var bandMax = (w + h) * 0.7071 * 0.15;
+    var shMax = bandMax * 0.55;
+    var Cmax = (w + h) + (bandMax + shMax) * 1.4142 + 4;
+    var Cmin = -(bandMax + shMax) * 1.4142 - 4;
+    var tt = Math.max(0, Math.min(1, t));
+    var C = Cmax + (Cmin - Cmax) * tt;
+    var band = bandMax * Math.pow(Math.sin(Math.PI * tt), 0.6);
+    var B = band * 1.4142;
+    var Sh = band * 0.55 * 1.4142;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.shadowColor = "rgba(140,90,45,.22)";
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 4;
+    ctx.drawImage(st.img, 0, 0);
+    ctx.restore();
+    if (tt >= 1) return;
+
+    var rect = [[0,0],[w,0],[w,h],[0,h]];
+    // 纸面：直接画在画布上（连同贴纸外那圈阴影一起盖成卡片底色，揭开前完全看不到轮廓）
+    var paper = clipHalf(rect, C, true);
+    if (paper.length >= 3) {
+      tracePoly(ctx, paper);
+      ctx.fillStyle = "#fffdf8";
+      ctx.fill();
+    }
+
+    // 卷边与投影：只画在贴纸轮廓内
+    tctx.clearRect(0, 0, w, h);
+    if (band > 0.4) {
+      var curl = clipHalf(clipHalf(rect, C + B, true), C, false);
+      if (curl.length >= 3) {
+        var g = tctx.createLinearGradient(C / 2, C / 2, (C + B) / 2, (C + B) / 2);
+        g.addColorStop(0, "#d6c8b0");
+        g.addColorStop(0.14, "#fffdf6");
+        g.addColorStop(0.42, "#f4ebdb");
+        g.addColorStop(0.72, "#d7c8ad");
+        g.addColorStop(1, "#b6a486");
+        tracePoly(tctx, curl);
+        tctx.fillStyle = g;
+        tctx.fill();
+      }
+      var sh = clipHalf(clipHalf(rect, C + B + Sh, true), C + B, false);
+      if (sh.length >= 3) {
+        var g2 = tctx.createLinearGradient((C + B) / 2, (C + B) / 2, (C + B + Sh) / 2, (C + B + Sh) / 2);
+        g2.addColorStop(0, "rgba(70,45,20,.28)");
+        g2.addColorStop(1, "rgba(70,45,20,0)");
+        tracePoly(tctx, sh);
+        tctx.fillStyle = g2;
+        tctx.fill();
+      }
+    }
+    tctx.globalCompositeOperation = "destination-in";
+    tctx.drawImage(st.mask, 0, 0);
+    tctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(st.tmp, 0, 0);
+  }
+
+  function startStickers(){
+    if (stkRaf) return;
+    if (!stkStart) stkStart = (window.performance && performance.now) ? performance.now() : Date.now();
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      for (var i = 0; i < STK.length; i++) drawSticker(STK[i], 1);
+      return;
+    }
+    function loop(now){
+      var active = false;
+      for (var i = 0; i < STK.length; i++) {
+        var st = STK[i];
+        if (!st.ready || st.done) continue;
+        var t = (now - stkStart) / 1000 - st.delay;
+        t = t / st.dur;
+        if (t < 0) t = 0;
+        if (t >= 1) { t = 1; st.done = true; } else active = true;
+        if (t !== st.last) { st.last = t; drawSticker(st, t); }
+      }
+      if (active) stkRaf = requestAnimationFrame(loop);
+      else stkRaf = 0;
+    }
+    stkRaf = requestAnimationFrame(loop);
+  }
+
+  function setupStickers(){
+    var list = document.querySelectorAll("canvas.stk");
+    for (var i = 0; i < list.length; i++) {
+      (function(cv, idx){
+        var img = new Image();
+        var st = { cv: cv, img: img, ready: false, done: false, last: -1,
+                   delay: 0.5 + idx * 0.55, dur: 1.8,
+                   tmp: document.createElement("canvas"), mask: document.createElement("canvas") };
+        STK.push(st);
+        img.onload = function(){
+          var w = img.naturalWidth, h = img.naturalHeight;
+          cv.width = w; cv.height = h;
+          st.w = w; st.h = h;
+          st.tmp.width = w; st.tmp.height = h;
+          st.mask.width = w; st.mask.height = h;
+          var mc = st.mask.getContext("2d");
+          mc.drawImage(img, 0, 0);
+          mc.globalCompositeOperation = "source-in";
+          mc.fillStyle = "#000";
+          mc.fillRect(0, 0, w, h);
+          st.ctx = cv.getContext("2d");
+          st.tctx = st.tmp.getContext("2d");
+          st.ready = true;
+          drawSticker(st, 0);
+          startStickers();
+        };
+        img.onerror = function(){
+          var s = cv.getAttribute("data-src");
+          if (s && s.indexOf(".webp") > -1) img.src = s.replace(".webp", ".png");
+        };
+        img.src = cv.getAttribute("data-src");
+      })(list[i], i);
+    }
+  }
+
   function render(){
+    if (stkRaf) { cancelAnimationFrame(stkRaf); stkRaf = 0; }
+    STK = [];
+    stkStart = 0;
     var gifts = (data && data.gifts) || [];
     var page = (data && data.page) || {};
     var html = '<section class="panel show">'
@@ -329,6 +460,7 @@
     html += '</section>';
     el("content").innerHTML = html;
     if (page.title) document.title = page.title;
+    setupStickers();
   }
 
   function openEnvelope(){
