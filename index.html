@@ -12,11 +12,6 @@
 <link rel="preload" as="image" href="img/b3.webp" type="image/webp">
 <link rel="preload" as="image" href="img/b4.webp" type="image/webp">
 <link rel="preload" as="image" href="img/b5.webp" type="image/webp">
-<link rel="preload" as="image" href="img/p1.webp" type="image/webp">
-<link rel="preload" as="image" href="img/p2.webp" type="image/webp">
-<link rel="preload" as="image" href="img/p3.webp" type="image/webp">
-<link rel="preload" as="image" href="img/p4.webp" type="image/webp">
-<link rel="preload" as="image" href="img/p5.webp" type="image/webp">
 <style>
   :root{
     --bg:#f6eee1; --card:#fffdf8; --ink:#33292a; --sub:#8a7a70;
@@ -173,7 +168,7 @@
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
   }
 
-  /* ---------- 欧包贴纸 · 轮廓纸片逐个撕开 ---------- */
+  /* ---------- 欧包贴纸 · 空白到逐个揭开（遮罩直接作用于贴纸，揭开前完全透明） ---------- */
   .peel-wrap{margin:0 -10px 14px;}
   .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
   .peel-row + .peel-row{margin-top:12px;}
@@ -182,36 +177,22 @@
   .peel-row.bot .peel-item{flex:0 0 30%;}
   .peel-item picture{display:block;}
   .peel-item .stk{display:block; width:100%; height:auto;
-    animation:stkShadow 2.4s linear forwards;}
-  @keyframes stkShadow{
-    0%,55%{filter:drop-shadow(0 6px 9px rgba(140,90,45,0));}
-    100%{filter:drop-shadow(0 6px 9px rgba(140,90,45,.18));}
-  }
-  .peel-cover-wrap{
-    position:absolute; inset:0; display:block; pointer-events:none;
-  }
-  .peel-cover{
-    position:absolute; inset:0; display:block; width:100%; height:100%;
-    -webkit-mask-image:linear-gradient(135deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
-    mask-image:linear-gradient(135deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
+    filter:drop-shadow(0 6px 9px rgba(140,90,45,.18));
+    -webkit-mask-image:linear-gradient(315deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
+    mask-image:linear-gradient(315deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
     -webkit-mask-size:220% 220%; mask-size:220% 220%;
     -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
     -webkit-mask-position:0% 0%; mask-position:0% 0%;
-    animation:peelOff 2.4s linear forwards;
+    animation:stkIn 2.4s linear forwards;
   }
-  .peel-row.top .peel-item:nth-child(1) .peel-cover,
   .peel-row.top .peel-item:nth-child(1) .stk{animation-delay:.5s;}
-  .peel-row.top .peel-item:nth-child(2) .peel-cover,
   .peel-row.top .peel-item:nth-child(2) .stk{animation-delay:1.05s;}
-  .peel-row.bot .peel-item:nth-child(1) .peel-cover,
   .peel-row.bot .peel-item:nth-child(1) .stk{animation-delay:1.6s;}
-  .peel-row.bot .peel-item:nth-child(2) .peel-cover,
   .peel-row.bot .peel-item:nth-child(2) .stk{animation-delay:2.15s;}
-  .peel-row.bot .peel-item:nth-child(3) .peel-cover,
   .peel-row.bot .peel-item:nth-child(3) .stk{animation-delay:2.7s;}
-  @keyframes peelOff{
-    0%{-webkit-mask-position:0% 0%; mask-position:0% 0%; transform:translate(0,0) rotate(0deg);}
-    100%{-webkit-mask-position:100% 100%; mask-position:100% 100%; transform:translate(4%,4%) rotate(1.5deg);}
+  @keyframes stkIn{
+    0%{-webkit-mask-position:0% 0%; mask-position:0% 0%;}
+    100%{-webkit-mask-position:100% 100%; mask-position:100% 100%;}
   }
 
   #toast{
@@ -334,12 +315,6 @@
          +     '<source srcset="img/b' + n + '.webp" type="image/webp">'
          +     '<img class="stk" src="img/b' + n + '.png" alt="" width="380" decoding="async">'
          +   '</picture>'
-         +   '<span class="peel-cover-wrap" aria-hidden="true">'
-         +     '<picture>'
-         +       '<source srcset="img/p' + n + '.webp" type="image/webp">'
-         +       '<img class="peel-cover" src="img/p' + n + '.png" alt="">'
-         +     '</picture>'
-         +   '</span>'
          + '</div>';
   }
 
@@ -414,15 +389,6 @@
       done(legacyCopy(text));
     }
   }
-
-  document.addEventListener("animationend", function(e){
-    var t = e.target;
-    if (t && t.classList && t.classList.contains("peel-cover")) {
-      var w = t.parentNode && t.parentNode.parentNode;
-      if (w && w.classList && w.classList.contains("peel-cover-wrap")) w.style.display = "none";
-      else t.style.display = "none";
-    }
-  });
 
   document.addEventListener("click", function(e){    var t = e.target;
     if (!t || !t.closest) return;
