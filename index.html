@@ -12,6 +12,11 @@
 <link rel="preload" as="image" href="img/b3.webp" type="image/webp">
 <link rel="preload" as="image" href="img/b4.webp" type="image/webp">
 <link rel="preload" as="image" href="img/b5.webp" type="image/webp">
+<link rel="preload" as="image" href="img/p1.webp" type="image/webp">
+<link rel="preload" as="image" href="img/p2.webp" type="image/webp">
+<link rel="preload" as="image" href="img/p3.webp" type="image/webp">
+<link rel="preload" as="image" href="img/p4.webp" type="image/webp">
+<link rel="preload" as="image" href="img/p5.webp" type="image/webp">
 <style>
   :root{
     --bg:#f6eee1; --card:#fffdf8; --ink:#33292a; --sub:#8a7a70;
@@ -167,26 +172,28 @@
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
   }
 
-  /* ---------- 欧包贴纸 · 逐个从角落撕开 ---------- */
-  .peel-wrap{margin:2px -10px 14px;}
+  /* ---------- 欧包贴纸 · 轮廓纸片逐个撕开 ---------- */
+  .peel-wrap{margin:0 -10px 14px;}
   .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
   .peel-row + .peel-row{margin-top:12px;}
-  .peel-item{position:relative; border-radius:14px;}
+  .peel-item{position:relative;}
   .peel-row.top .peel-item{flex:0 0 46%;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
   .peel-item picture{display:block;}
-  .peel-item img{display:block; width:100%; height:auto;
+  .peel-item .stk{display:block; width:100%; height:auto;
     filter:drop-shadow(0 6px 9px rgba(140,90,45,.18));}
+  .peel-cover-wrap{
+    position:absolute; inset:0; display:block; pointer-events:none;
+    filter:drop-shadow(0 3px 4px rgba(140,90,45,.22));
+  }
   .peel-cover{
-    position:absolute; inset:0; border-radius:14px;
-    background:linear-gradient(160deg,#fdf7ea 0%, #f5e4c9 100%);
-    box-shadow:inset 0 0 0 1.5px #f0e0c4;
+    position:absolute; inset:0; display:block; width:100%; height:100%;
     -webkit-mask-image:linear-gradient(135deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
     mask-image:linear-gradient(135deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
     -webkit-mask-size:260% 260%; mask-size:260% 260%;
     -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
     -webkit-mask-position:0% 0%; mask-position:0% 0%;
-    animation:peelOff 1.05s cubic-bezier(.45,.05,.35,1) forwards;
+    animation:peelOff 1.6s cubic-bezier(.4,.05,.35,1) forwards;
   }
   .peel-row.top .peel-item:nth-child(1) .peel-cover{animation-delay:.45s;}
   .peel-row.top .peel-item:nth-child(2) .peel-cover{animation-delay:.82s;}
@@ -234,6 +241,7 @@
     gifts: [
       {
         id: "g1", state: "ready", name: "",
+        stickers: [1, 2, 3, 4, 5],
         code: "DJFAA", passcode: "",
         link: "https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD",
         raw: "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开淘宝App自动识别"
@@ -262,7 +270,18 @@
 
   function giftCard(g, idx){
     if (g.state === "ready") {
-      var html = '<section class="panel show" data-idx="' + idx + '">';
+      var html = '<section class="panel show gift-card" data-idx="' + idx + '">';
+      var st = (g.stickers && g.stickers.length) ? g.stickers : null;
+      if (st) {
+        html += '<div class="peel-wrap">';
+        if (st.length <= 2) {
+          html += '<div class="peel-row top">' + st.map(stickerItem).join("") + '</div>';
+        } else {
+          html += '<div class="peel-row top">' + st.slice(0, 2).map(stickerItem).join("") + '</div>';
+          html += '<div class="peel-row bot">' + st.slice(2).map(stickerItem).join("") + '</div>';
+        }
+        html += '</div>';
+      }
       if (g.name) html += '<div class="gift-name">' + esc(g.name) + '</div>';
       html += '<div class="code-box">'
             +   '<div class="code-label">礼物提取码</div>'
@@ -304,9 +323,14 @@
     return '<div class="peel-item">'
          +   '<picture>'
          +     '<source srcset="img/b' + n + '.webp" type="image/webp">'
-         +     '<img src="img/b' + n + '.png" alt="" width="380" decoding="async">'
+         +     '<img class="stk" src="img/b' + n + '.png" alt="" width="380" decoding="async">'
          +   '</picture>'
-         +   '<i class="peel-cover" aria-hidden="true"></i>'
+         +   '<span class="peel-cover-wrap" aria-hidden="true">'
+         +     '<picture>'
+         +       '<source srcset="img/p' + n + '.webp" type="image/webp">'
+         +       '<img class="peel-cover" src="img/p' + n + '.png" alt="">'
+         +     '</picture>'
+         +   '</span>'
          + '</div>';
   }
 
@@ -314,10 +338,6 @@
     var gifts = (data && data.gifts) || [];
     var page = (data && data.page) || {};
     var html = '<section class="panel show">'
-             + '<div class="peel-wrap">'
-             +   '<div class="peel-row top">' + stickerItem(1) + stickerItem(2) + '</div>'
-             +   '<div class="peel-row bot">' + stickerItem(3) + stickerItem(4) + stickerItem(5) + '</div>'
-             + '</div>'
              + '<h1>' + esc(page.title || "有一份礼物，在等你") + '</h1>'
              + (page.from ? '<p class="from">' + esc(page.from) + '</p>' : '')
              + '<div class="rule">✦</div>'
@@ -388,7 +408,11 @@
 
   document.addEventListener("animationend", function(e){
     var t = e.target;
-    if (t && t.classList && t.classList.contains("peel-cover")) t.style.display = "none";
+    if (t && t.classList && t.classList.contains("peel-cover")) {
+      var w = t.parentNode && t.parentNode.parentNode;
+      if (w && w.classList && w.classList.contains("peel-cover-wrap")) w.style.display = "none";
+      else t.style.display = "none";
+    }
   });
 
   document.addEventListener("click", function(e){    var t = e.target;
