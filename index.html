@@ -150,15 +150,13 @@
     color:#fff8f0; background:linear-gradient(180deg, #d9553f, var(--accent));
     box-shadow:0 10px 22px -10px rgba(201,69,47,.65);
   }
+  .btn.ghost{
+    margin-top:10px; padding:12px 16px; font-size:13.5px; font-weight:500;
+    color:#8a6a45; background:#fdf6e9; border:1px solid #ecd9bd; box-shadow:none;
+  }
 
   /* 准备中 */
-  .state-icon{width:64px; height:64px; margin:6px auto 14px; display:block;}
-  .spin-ring{transform-origin:center; animation:spin 2.4s linear infinite;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  .pulse-dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--gold); margin:0 3px; animation:blink 1.2s infinite;}
-  .pulse-dot:nth-child(2){animation-delay:.2s;}
-  .pulse-dot:nth-child(3){animation-delay:.4s;}
-  @keyframes blink{0%,100%{opacity:.2;}50%{opacity:1;}}
+  .state-icon{width:56px; height:56px; margin:6px auto 14px; display:block;}
   .wait-title{
     font-family:"Songti SC","STSong","SimSun",serif; font-weight:700;
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
@@ -252,16 +250,17 @@
     }
     return '<section class="panel show">'
       + '<div class="state-icon" aria-hidden="true">'
-      +   '<svg viewBox="0 0 64 64" width="64" height="64">'
-      +     '<circle cx="32" cy="32" r="26" fill="none" stroke="#ecd9bd" stroke-width="3"/>'
-      +     '<g class="spin-ring"><circle cx="32" cy="32" r="26" fill="none" stroke="#c9452f" stroke-width="3" stroke-linecap="round" stroke-dasharray="30 140"/></g>'
-      +     '<circle cx="32" cy="32" r="5" fill="#c69a4b"/>'
+      +   '<svg viewBox="0 0 64 64" width="56" height="56">'
+      +     '<rect x="12" y="26" width="40" height="28" rx="4" fill="#fdf3e2" stroke="#e2c9a0" stroke-width="2.5"/>'
+      +     '<rect x="8" y="18" width="48" height="10" rx="3" fill="#f7e4c4" stroke="#e2c9a0" stroke-width="2.5"/>'
+      +     '<path d="M32 18v36" stroke="#e2c9a0" stroke-width="2.5"/>'
+      +     '<path d="M32 18c-4-8-14-6-11 0M32 18c4-8 14-6 11 0" fill="none" stroke="#c69a4b" stroke-width="2.5" stroke-linecap="round"/>'
       +   '</svg>'
       + '</div>'
       + (g.name ? '<div class="gift-name">' + esc(g.name) + '</div>' : '')
       + '<div class="wait-title">还在准备中</div>'
-      + '<p class="from">过一会儿再来看看，这页会自动刷新'
-      +   '<span class="pulse-dot"></span><span class="pulse-dot"></span><span class="pulse-dot"></span></p>'
+      + '<p class="from">过一会儿再来看看</p>'
+      + '<button class="btn ghost" type="button" data-refresh="1">刷新看看</button>'
       + '</section>';
   }
 
@@ -301,14 +300,14 @@
     return FALLBACK;
   }
 
-  function load(){
+  function load(force){
     if (location.protocol === "file:") { data = normalize(data); return Promise.resolve(data); }
     return fetch("data.json?t=" + Date.now(), { cache: "no-store" })
       .then(function(r){ if (!r.ok) throw new Error("bad status"); return r.json(); })
       .then(function(d){
         data = normalize(d);
         var key = JSON.stringify(data);
-        if (opened && key !== lastKey) { lastKey = key; render(); }
+        if (opened && (force || key !== lastKey)) { lastKey = key; render(); }
         return data;
       })
       .catch(function(){ return data; });
@@ -340,7 +339,13 @@
   }
 
   document.addEventListener("click", function(e){
-    var btn = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("[data-refresh]")) {
+      load(true).then(function(){ toast("已刷新"); });
+      return;
+    }
+    var btn = t.closest("[data-copy]");
     if (!btn) return;
     var idx = parseInt(btn.getAttribute("data-copy"), 10);
     var g = (data.gifts || [])[idx];
@@ -368,9 +373,6 @@
   }
 
   load();
-  setInterval(function(){
-    if (document.visibilityState === "visible") load();
-  }, 8000);
 })();
 </script>
 </body>
