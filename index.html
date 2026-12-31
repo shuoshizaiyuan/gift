@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6eee1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>有一份礼物，在等你</title>
 <style>
   :root{
@@ -53,7 +55,8 @@
     position:absolute; left:16px; right:16px; top:16px; height:96px; background:#fff;
     border-radius:6px; z-index:2; border:1px solid #f1e4cf;
     transform:translateY(14px); transition:transform .8s cubic-bezier(.2,.8,.2,1) .1s;
-    display:flex; align-items:center; justify-content:center; color:#d8c3a5; font-size:12px; letter-spacing:4px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Songti SC","STSong","SimSun",serif; font-size:13px; letter-spacing:6px; color:#cdb491;
   }
   .envelope .pocket{
     position:absolute; left:0; right:0; bottom:0; height:100%; z-index:3; border-radius:12px;
@@ -91,8 +94,8 @@
   /* ---------- 展开后的内容 ---------- */
   .panel{
     display:none; background:var(--card); border:1px solid var(--line); border-radius:22px;
-    box-shadow:var(--shadow); padding:30px 24px 26px; text-align:center;
-    position:relative; overflow:hidden;
+    box-shadow:var(--shadow); padding:28px 24px 24px; text-align:center;
+    position:relative; overflow:hidden; margin-bottom:18px;
   }
   .panel.show{display:block; animation:rise .7s cubic-bezier(.2,.8,.2,1) both;}
   .panel::before{
@@ -100,7 +103,7 @@
     background:linear-gradient(90deg, #e8b98a, var(--accent), #e8b98a);
   }
   @keyframes rise{from{opacity:0; transform:translateY(26px) scale(.97);} to{opacity:1; transform:none;}}
-  .eyebrow{font-size:12px; letter-spacing:5px; color:var(--gold); margin:2px 0 10px;}
+  .gift-name{font-size:12px; letter-spacing:4px; color:var(--gold); margin:2px 0 8px;}
   h1{
     font-family:"Songti SC","STSong","SimSun",serif; font-weight:700;
     font-size:25px; line-height:1.45; margin:0 0 6px; letter-spacing:1px;
@@ -111,7 +114,7 @@
   .rule::after{background:linear-gradient(90deg, var(--line), transparent);}
 
   .code-box{
-    border:1px dashed #e2c9a0; background:#fdf7ea; border-radius:14px; padding:14px 12px 12px; margin-bottom:16px;
+    border:1px dashed #e2c9a0; background:#fdf7ea; border-radius:14px; padding:14px 12px 12px; margin-bottom:12px;
   }
   .code-label{font-size:11px; letter-spacing:3px; color:var(--sub); margin-bottom:6px;}
   .code-value{
@@ -119,6 +122,15 @@
     letter-spacing:6px; color:var(--accent-deep); line-height:1.2;
   }
   .code-tip{font-size:11px; color:var(--sub); margin-top:6px;}
+
+  .pass-box{
+    border:1px solid #efdcc0; background:#fffaf1; border-radius:14px; padding:10px 12px; margin-bottom:16px;
+  }
+  .pass-box .code-label{margin-bottom:4px;}
+  .pass-value{
+    font-family:"SF Mono",Consolas,"Courier New",monospace; font-size:21px; font-weight:700;
+    letter-spacing:4px; color:#7a4a2a; line-height:1.3;
+  }
 
   .steps{text-align:left; margin:0 0 18px; padding:0; list-style:none;}
   .steps li{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.7; color:#5a4a44; margin-bottom:4px;}
@@ -130,7 +142,7 @@
   .btn{
     display:flex; align-items:center; justify-content:center; gap:8px;
     width:100%; border:0; border-radius:14px; padding:15px 16px; font-size:15.5px; font-weight:600;
-    letter-spacing:1px; cursor:pointer; text-decoration:none; transition:transform .12s ease, box-shadow .12s ease, opacity .2s;
+    letter-spacing:1px; cursor:pointer; text-decoration:none; transition:transform .12s ease, box-shadow .12s ease;
     font-family:inherit;
   }
   .btn:active{transform:scale(.98);}
@@ -138,25 +150,19 @@
     color:#fff8f0; background:linear-gradient(180deg, #d9553f, var(--accent));
     box-shadow:0 10px 22px -10px rgba(201,69,47,.65);
   }
-  .btn.ghost{background:#fbf3e6; color:#6b5548; border:1px solid var(--line); font-weight:500; font-size:14px; padding:12px 10px;}
-  .btn-row{display:flex; gap:10px; margin-top:10px;}
-  .btn-row .btn{flex:1;}
-  .note{font-size:12px; color:var(--sub); line-height:1.8; margin:16px 0 0;}
-  .foot{font-size:11px; color:#b7a695; letter-spacing:1px; margin-top:14px;}
 
-  /* 准备中 / 已送达 */
+  /* 准备中 */
   .state-icon{width:64px; height:64px; margin:6px auto 14px; display:block;}
   .spin-ring{transform-origin:center; animation:spin 2.4s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
-  .stamp{
-    display:inline-block; margin:8px auto 4px; padding:6px 16px; border:2px solid var(--accent);
-    color:var(--accent); border-radius:10px; font-family:"Songti SC","STSong",serif; font-weight:700;
-    font-size:20px; letter-spacing:8px; transform:rotate(-8deg); opacity:.85;
-  }
   .pulse-dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--gold); margin:0 3px; animation:blink 1.2s infinite;}
   .pulse-dot:nth-child(2){animation-delay:.2s;}
   .pulse-dot:nth-child(3){animation-delay:.4s;}
   @keyframes blink{0%,100%{opacity:.2;}50%{opacity:1;}}
+  .wait-title{
+    font-family:"Songti SC","STSong","SimSun",serif; font-weight:700;
+    font-size:22px; margin:0 0 6px; letter-spacing:1px;
+  }
 
   #toast{
     position:fixed; left:50%; bottom:44px; transform:translate(-50%, 20px); z-index:99;
@@ -174,60 +180,14 @@
   <div class="envelope-wrap" id="envWrap">
     <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="拆开信封">
       <div class="paper"></div>
-      <div class="letter-peek">TO YOU</div>
+      <div class="letter-peek">见字如面</div>
       <div class="pocket"></div>
       <div class="flap"></div>
       <div class="seal">礼</div>
     </div>
     <div class="tap-hint">轻触拆开</div>
   </div>
-
-  <section class="panel" id="panel-prepare" aria-live="polite">
-    <div class="eyebrow">A LITTLE LATER</div>
-    <svg class="state-icon" viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="26" fill="none" stroke="#ecd9bd" stroke-width="3"/>
-      <g class="spin-ring"><circle cx="32" cy="32" r="26" fill="none" stroke="#c9452f" stroke-width="3" stroke-linecap="round" stroke-dasharray="30 140"/></g>
-      <circle cx="32" cy="32" r="5" fill="#c69a4b"/>
-    </svg>
-    <h1>礼物还在路上</h1>
-    <p class="from">还没准备好，过一会儿再来看看。</p>
-    <p class="note">这页每 8 秒会自动刷新<br>不用重新扫码<span class="pulse-dot"></span><span class="pulse-dot"></span><span class="pulse-dot"></span></p>
-  </section>
-
-  <section class="panel" id="panel-ready" aria-live="polite">
-    <div class="eyebrow">A GIFT FOR YOU</div>
-    <h1 id="g-title">有一份礼物，在等你</h1>
-    <p class="from" id="g-from"></p>
-    <div class="rule">✦</div>
-
-    <div class="code-box">
-      <div class="code-label">淘宝礼物提取码</div>
-      <div class="code-value" id="g-code">PMRNA</div>
-      <div class="code-tip">也可以直接复制整段信息，打开淘宝自动识别</div>
-    </div>
-
-    <ul class="steps">
-      <li><span class="n">1</span><span>点下面按钮，复制领取信息</span></li>
-      <li><span class="n">2</span><span>打开淘宝 App，等它自动弹出礼物</span></li>
-      <li><span class="n">3</span><span>没弹的话，把提取码或链接粘贴进搜索框</span></li>
-    </ul>
-
-    <button class="btn primary" id="btnCopyRaw" type="button">复制领取信息</button>
-    <div class="btn-row">
-      <button class="btn ghost" id="btnCopyLink" type="button">只复制链接</button>
-      <a class="btn ghost" id="btnOpen" target="_blank" rel="noopener">打开淘宝</a>
-    </div>
-    <p class="note" id="g-note"></p>
-    <p class="foot">微信里若打不开淘宝，复制后去淘宝 App 粘贴即可</p>
-  </section>
-
-  <section class="panel" id="panel-done" aria-live="polite">
-    <div class="eyebrow">DELIVERED</div>
-    <div class="stamp">已送达</div>
-    <h1>礼物已经被你领走了</h1>
-    <p class="from">祝拆到一份好心情。</p>
-    <p class="note">这份心意从此归你，二维码已功成身退。</p>
-  </section>
+  <div id="content"></div>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -236,21 +196,22 @@
 (function(){
   "use strict";
   var FALLBACK = {
-    state: "ready",
-    title: "有一份礼物，在等你",
-    from: "—— 一个挂念你的人",
-    code: "PMRNA",
-    link: "https://i.tb.cn/h.jADnYWK?tk=lZuq6HoLLCV",
-    raw: "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：PMRNA\n②点击礼物链接https://i.tb.cn/h.jADnYWK?tk=lZuq6HoLLCV\n③完整复制这条信息，打开淘宝App自动识别",
-    note: "领到之后，这页会自动变成「已送达」。",
-    updated: ""
+    page: { title: "有一份礼物，在等你", from: "—— 一个挂念你的人" },
+    gifts: [
+      {
+        id: "g1", state: "ready", name: "",
+        code: "DJFAA", passcode: "",
+        link: "https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD",
+        raw: "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开淘宝App自动识别"
+      }
+    ]
   };
 
   var data = FALLBACK;
-  var state = "ready";
   var opened = false;
-  var el = function(id){ return document.getElementById(id); };
+  var lastKey = "";
   var toastTimer = null;
+  var el = function(id){ return document.getElementById(id); };
 
   function toast(msg){
     var t = el("toast");
@@ -260,27 +221,68 @@
     toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2200);
   }
 
-  function render(){
-    var panels = ["panel-prepare","panel-ready","panel-done"];
-    for (var i = 0; i < panels.length; i++) el(panels[i]).classList.remove("show");
-    if (state === "ready") {
-      el("g-title").textContent = data.title || "有一份礼物，在等你";
-      el("g-from").textContent = data.from || "";
-      el("g-code").textContent = data.code || "";
-      el("g-note").textContent = data.note || "";
-      el("btnOpen").href = data.link || "#";
-      el("panel-ready").classList.add("show");
-    } else if (state === "done") {
-      el("panel-done").classList.add("show");
-    } else {
-      el("panel-prepare").classList.add("show");
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function giftCard(g, idx){
+    if (g.state === "ready") {
+      var html = '<section class="panel show" data-idx="' + idx + '">';
+      if (g.name) html += '<div class="gift-name">' + esc(g.name) + '</div>';
+      html += '<div class="code-box">'
+            +   '<div class="code-label">礼物提取码</div>'
+            +   '<div class="code-value">' + esc(g.code) + '</div>'
+            +   '<div class="code-tip">复制整段信息，打开淘宝会自动识别</div>'
+            + '</div>';
+      if (g.passcode) {
+        html += '<div class="pass-box">'
+              +   '<div class="code-label">安全口令</div>'
+              +   '<div class="pass-value">' + esc(g.passcode) + '</div>'
+              + '</div>';
+      }
+      html += '<ul class="steps">'
+            +   '<li><span class="n">1</span><span>点下面按钮，复制领取信息</span></li>'
+            +   '<li><span class="n">2</span><span>打开淘宝 App，等它自动弹出礼物</span></li>'
+            +   '<li><span class="n">3</span><span>没弹的话，把提取码或链接粘贴进搜索框</span></li>'
+            + '</ul>'
+            + '<button class="btn primary" type="button" data-copy="' + idx + '">复制领取信息</button>'
+            + '</section>';
+      return html;
     }
+    return '<section class="panel show">'
+      + '<div class="state-icon" aria-hidden="true">'
+      +   '<svg viewBox="0 0 64 64" width="64" height="64">'
+      +     '<circle cx="32" cy="32" r="26" fill="none" stroke="#ecd9bd" stroke-width="3"/>'
+      +     '<g class="spin-ring"><circle cx="32" cy="32" r="26" fill="none" stroke="#c9452f" stroke-width="3" stroke-linecap="round" stroke-dasharray="30 140"/></g>'
+      +     '<circle cx="32" cy="32" r="5" fill="#c69a4b"/>'
+      +   '</svg>'
+      + '</div>'
+      + (g.name ? '<div class="gift-name">' + esc(g.name) + '</div>' : '')
+      + '<div class="wait-title">还在准备中</div>'
+      + '<p class="from">过一会儿再来看看，这页会自动刷新'
+      +   '<span class="pulse-dot"></span><span class="pulse-dot"></span><span class="pulse-dot"></span></p>'
+      + '</section>';
+  }
+
+  function render(){
+    var gifts = (data && data.gifts) || [];
+    var page = (data && data.page) || {};
+    var html = '';
+    if (gifts.length > 1) {
+      html += '<section class="panel show">'
+            + '<h1>' + esc(page.title || "有一份礼物，在等你") + '</h1>'
+            + (page.from ? '<p class="from">' + esc(page.from) + '</p>' : '')
+            + '</section>';
+    }
+    for (var i = 0; i < gifts.length; i++) html += giftCard(gifts[i], i);
+    el("content").innerHTML = html;
+    if (page.title) document.title = page.title;
   }
 
   function openEnvelope(){
     if (opened) return;
     opened = true;
-    el("envelope").classList.remove("breathe");
     document.body.classList.add("opened");
     setTimeout(function(){
       el("envWrap").style.display = "none";
@@ -288,17 +290,26 @@
     }, 420);
   }
 
+  function normalize(d){
+    if (d && Array.isArray(d.gifts)) return d;
+    if (d && d.code) {
+      return {
+        page: { title: d.title || "有一份礼物，在等你", from: d.from || "" },
+        gifts: [{ id: "g1", state: d.state || "ready", name: "", code: d.code, passcode: d.passcode || "", link: d.link || "", raw: d.raw || "" }]
+      };
+    }
+    return FALLBACK;
+  }
+
   function load(){
-    if (location.protocol === "file:") { state = data.state; return Promise.resolve(data); }
+    if (location.protocol === "file:") { data = normalize(data); return Promise.resolve(data); }
     return fetch("data.json?t=" + Date.now(), { cache: "no-store" })
       .then(function(r){ if (!r.ok) throw new Error("bad status"); return r.json(); })
       .then(function(d){
-        var prev = state;
-        data = d;
-        state = d.state || "preparing";
-        if (opened) render();
-        if (opened && prev === "preparing" && state === "ready") toast("礼物到了，可以领了");
-        return d;
+        data = normalize(d);
+        var key = JSON.stringify(data);
+        if (opened && key !== lastKey) { lastKey = key; render(); }
+        return data;
       })
       .catch(function(){ return data; });
   }
@@ -328,12 +339,18 @@
     }
   }
 
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute("data-copy"), 10);
+    var g = (data.gifts || [])[idx];
+    if (g) copy(g.raw, "领取信息已复制，打开淘宝即可");
+  });
+
   el("envelope").addEventListener("click", openEnvelope);
   el("envelope").addEventListener("keydown", function(e){
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
   });
-  el("btnCopyRaw").addEventListener("click", function(){ copy(data.raw, "领取信息已复制，打开淘宝即可"); });
-  el("btnCopyLink").addEventListener("click", function(){ copy(data.link, "链接已复制"); });
 
   var colors = ["#e7b2a4","#e6c58f","#d9b7a0","#eac2b0"];
   for (var k = 0; k < 9; k++) {
