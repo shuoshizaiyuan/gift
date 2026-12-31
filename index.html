@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6eee1">
+<title>有一份礼物，在等你</title>
+<style>
+  :root{
+    --bg:#f6eee1; --card:#fffdf8; --ink:#33292a; --sub:#8a7a70;
+    --accent:#c9452f; --accent-deep:#a63422; --gold:#c69a4b; --line:#ecdfcc;
+    --shadow:0 24px 60px -28px rgba(120,72,40,.45), 0 2px 6px rgba(120,72,40,.06);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh; min-height:100svh;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 70% at 50% -10%, #ffe6cc 0%, rgba(255,230,204,0) 60%),
+      radial-gradient(90% 60% at 100% 100%, #f3d9c4 0%, rgba(243,217,196,0) 55%),
+      var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px 16px calc(24px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  .petal{position:fixed; top:-8vh; z-index:0; pointer-events:none; border-radius:60% 0 60% 60%;
+    background:rgba(201,69,47,.13); animation:fall linear infinite;}
+  @keyframes fall{
+    0%{transform:translate3d(0,-10vh,0) rotate(0deg); opacity:0;}
+    10%{opacity:1;}
+    100%{transform:translate3d(6vw,110vh,0) rotate(320deg); opacity:0;}
+  }
+  .stage{position:relative; z-index:1; width:100%; max-width:420px;}
+
+  /* ---------- 信封 ---------- */
+  .envelope-wrap{display:flex; flex-direction:column; align-items:center; padding:26px 0 10px;
+    transition:opacity .5s ease, transform .6s cubic-bezier(.34,1.3,.5,1);}
+  .envelope{
+    position:relative; width:264px; height:178px; cursor:pointer;
+    perspective:900px; outline:none;
+    filter:drop-shadow(0 18px 26px rgba(150,90,45,.25));
+    animation:breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .envelope:focus-visible{outline:2px solid var(--accent); outline-offset:10px; border-radius:14px;}
+  .envelope .paper{
+    position:absolute; inset:0; border-radius:12px; background:#fffaf0;
+    border:1.5px solid #ecd9bd; z-index:1;
+  }
+  .envelope .letter-peek{
+    position:absolute; left:16px; right:16px; top:16px; height:96px; background:#fff;
+    border-radius:6px; z-index:2; border:1px solid #f1e4cf;
+    transform:translateY(14px); transition:transform .8s cubic-bezier(.2,.8,.2,1) .1s;
+    display:flex; align-items:center; justify-content:center; color:#d8c3a5; font-size:12px; letter-spacing:4px;
+  }
+  .envelope .pocket{
+    position:absolute; left:0; right:0; bottom:0; height:100%; z-index:3; border-radius:12px;
+    background:linear-gradient(180deg, #fbefd9 0%, #f7e3c6 100%);
+    clip-path:polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+    border:1.5px solid #ecd9bd;
+  }
+  .envelope .flap{
+    position:absolute; left:0; top:0; width:264px; height:110px; z-index:4;
+    background:linear-gradient(180deg,#fdf3e0,#f6e2c3);
+    clip-path:polygon(0 0, 100% 0, 50% 100%);
+    transform-origin:50% 0%; transition:transform .9s cubic-bezier(.6,-.14,.3,1.18);
+    border-radius:12px 12px 0 0;
+  }
+  .envelope .seal{
+    position:absolute; left:50%; top:62px; transform:translateX(-50%); z-index:5;
+    width:48px; height:48px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #dc5a42, #b33522);
+    color:#ffe9c9; display:flex; align-items:center; justify-content:center;
+    font-family:"Songti SC","STSong","SimSun",serif; font-size:22px; font-weight:700;
+    box-shadow:0 3px 8px rgba(140,40,20,.35), inset 0 0 0 2px rgba(255,220,180,.35);
+    transition:transform .5s ease, opacity .4s ease;
+  }
+  .tap-hint{
+    margin-top:22px; font-size:13px; letter-spacing:6px; color:var(--sub);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.45;}50%{opacity:1;}}
+
+  .opened .envelope-wrap{opacity:0; transform:translateY(-46px) scale(.9); pointer-events:none; position:absolute; inset:0;}
+  .opened .envelope .flap{transform:rotateX(180deg);}
+  .opened .envelope .letter-peek{transform:translateY(-30px);}
+
+  /* ---------- 展开后的内容 ---------- */
+  .panel{
+    display:none; background:var(--card); border:1px solid var(--line); border-radius:22px;
+    box-shadow:var(--shadow); padding:30px 24px 26px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .panel.show{display:block; animation:rise .7s cubic-bezier(.2,.8,.2,1) both;}
+  .panel::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:5px;
+    background:linear-gradient(90deg, #e8b98a, var(--accent), #e8b98a);
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(26px) scale(.97);} to{opacity:1; transform:none;}}
+  .eyebrow{font-size:12px; letter-spacing:5px; color:var(--gold); margin:2px 0 10px;}
+  h1{
+    font-family:"Songti SC","STSong","SimSun",serif; font-weight:700;
+    font-size:25px; line-height:1.45; margin:0 0 6px; letter-spacing:1px;
+  }
+  .from{font-size:13px; color:var(--sub); margin:0 0 4px;}
+  .rule{display:flex; align-items:center; gap:12px; margin:18px 0 16px; color:#d8c4a4; font-size:12px;}
+  .rule::before,.rule::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--line));}
+  .rule::after{background:linear-gradient(90deg, var(--line), transparent);}
+
+  .code-box{
+    border:1px dashed #e2c9a0; background:#fdf7ea; border-radius:14px; padding:14px 12px 12px; margin-bottom:16px;
+  }
+  .code-label{font-size:11px; letter-spacing:3px; color:var(--sub); margin-bottom:6px;}
+  .code-value{
+    font-family:"SF Mono",Consolas,"Courier New",monospace; font-size:30px; font-weight:700;
+    letter-spacing:6px; color:var(--accent-deep); line-height:1.2;
+  }
+  .code-tip{font-size:11px; color:var(--sub); margin-top:6px;}
+
+  .steps{text-align:left; margin:0 0 18px; padding:0; list-style:none;}
+  .steps li{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.7; color:#5a4a44; margin-bottom:4px;}
+  .steps .n{
+    flex:0 0 auto; width:18px; height:18px; margin-top:3px; border-radius:50%;
+    background:#f3e2c8; color:#9a6b2f; font-size:11px; display:flex; align-items:center; justify-content:center;
+  }
+
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; border:0; border-radius:14px; padding:15px 16px; font-size:15.5px; font-weight:600;
+    letter-spacing:1px; cursor:pointer; text-decoration:none; transition:transform .12s ease, box-shadow .12s ease, opacity .2s;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.primary{
+    color:#fff8f0; background:linear-gradient(180deg, #d9553f, var(--accent));
+    box-shadow:0 10px 22px -10px rgba(201,69,47,.65);
+  }
+  .btn.ghost{background:#fbf3e6; color:#6b5548; border:1px solid var(--line); font-weight:500; font-size:14px; padding:12px 10px;}
+  .btn-row{display:flex; gap:10px; margin-top:10px;}
+  .btn-row .btn{flex:1;}
+  .note{font-size:12px; color:var(--sub); line-height:1.8; margin:16px 0 0;}
+  .foot{font-size:11px; color:#b7a695; letter-spacing:1px; margin-top:14px;}
+
+  /* 准备中 / 已送达 */
+  .state-icon{width:64px; height:64px; margin:6px auto 14px; display:block;}
+  .spin-ring{transform-origin:center; animation:spin 2.4s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .stamp{
+    display:inline-block; margin:8px auto 4px; padding:6px 16px; border:2px solid var(--accent);
+    color:var(--accent); border-radius:10px; font-family:"Songti SC","STSong",serif; font-weight:700;
+    font-size:20px; letter-spacing:8px; transform:rotate(-8deg); opacity:.85;
+  }
+  .pulse-dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--gold); margin:0 3px; animation:blink 1.2s infinite;}
+  .pulse-dot:nth-child(2){animation-delay:.2s;}
+  .pulse-dot:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,100%{opacity:.2;}50%{opacity:1;}}
+
+  #toast{
+    position:fixed; left:50%; bottom:44px; transform:translate(-50%, 20px); z-index:99;
+    background:rgba(51,41,42,.92); color:#fff8ef; font-size:13.5px; padding:11px 18px; border-radius:999px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; max-width:80vw; text-align:center;
+  }
+  #toast.on{opacity:1; transform:translate(-50%, 0);}
+  @media (prefers-reduced-motion: reduce){
+    .petal{display:none;} .envelope{animation:none;} *{transition-duration:.01ms !important; animation-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="envelope-wrap" id="envWrap">
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="拆开信封">
+      <div class="paper"></div>
+      <div class="letter-peek">TO YOU</div>
+      <div class="pocket"></div>
+      <div class="flap"></div>
+      <div class="seal">礼</div>
+    </div>
+    <div class="tap-hint">轻触拆开</div>
+  </div>
+
+  <section class="panel" id="panel-prepare" aria-live="polite">
+    <div class="eyebrow">A LITTLE LATER</div>
+    <svg class="state-icon" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="26" fill="none" stroke="#ecd9bd" stroke-width="3"/>
+      <g class="spin-ring"><circle cx="32" cy="32" r="26" fill="none" stroke="#c9452f" stroke-width="3" stroke-linecap="round" stroke-dasharray="30 140"/></g>
+      <circle cx="32" cy="32" r="5" fill="#c69a4b"/>
+    </svg>
+    <h1>礼物还在路上</h1>
+    <p class="from">还没准备好，过一会儿再来看看。</p>
+    <p class="note">这页每 8 秒会自动刷新<br>不用重新扫码<span class="pulse-dot"></span><span class="pulse-dot"></span><span class="pulse-dot"></span></p>
+  </section>
+
+  <section class="panel" id="panel-ready" aria-live="polite">
+    <div class="eyebrow">A GIFT FOR YOU</div>
+    <h1 id="g-title">有一份礼物，在等你</h1>
+    <p class="from" id="g-from"></p>
+    <div class="rule">✦</div>
+
+    <div class="code-box">
+      <div class="code-label">淘宝礼物提取码</div>
+      <div class="code-value" id="g-code">PMRNA</div>
+      <div class="code-tip">也可以直接复制整段信息，打开淘宝自动识别</div>
+    </div>
+
+    <ul class="steps">
+      <li><span class="n">1</span><span>点下面按钮，复制领取信息</span></li>
+      <li><span class="n">2</span><span>打开淘宝 App，等它自动弹出礼物</span></li>
+      <li><span class="n">3</span><span>没弹的话，把提取码或链接粘贴进搜索框</span></li>
+    </ul>
+
+    <button class="btn primary" id="btnCopyRaw" type="button">复制领取信息</button>
+    <div class="btn-row">
+      <button class="btn ghost" id="btnCopyLink" type="button">只复制链接</button>
+      <a class="btn ghost" id="btnOpen" target="_blank" rel="noopener">打开淘宝</a>
+    </div>
+    <p class="note" id="g-note"></p>
+    <p class="foot">微信里若打不开淘宝，复制后去淘宝 App 粘贴即可</p>
+  </section>
+
+  <section class="panel" id="panel-done" aria-live="polite">
+    <div class="eyebrow">DELIVERED</div>
+    <div class="stamp">已送达</div>
+    <h1>礼物已经被你领走了</h1>
+    <p class="from">祝拆到一份好心情。</p>
+    <p class="note">这份心意从此归你，二维码已功成身退。</p>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var FALLBACK = {
+    state: "ready",
+    title: "有一份礼物，在等你",
+    from: "—— 一个挂念你的人",
+    code: "PMRNA",
+    link: "https://i.tb.cn/h.jADnYWK?tk=lZuq6HoLLCV",
+    raw: "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：PMRNA\n②点击礼物链接https://i.tb.cn/h.jADnYWK?tk=lZuq6HoLLCV\n③完整复制这条信息，打开淘宝App自动识别",
+    note: "领到之后，这页会自动变成「已送达」。",
+    updated: ""
+  };
+
+  var data = FALLBACK;
+  var state = "ready";
+  var opened = false;
+  var el = function(id){ return document.getElementById(id); };
+  var toastTimer = null;
+
+  function toast(msg){
+    var t = el("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+  }
+
+  function render(){
+    var panels = ["panel-prepare","panel-ready","panel-done"];
+    for (var i = 0; i < panels.length; i++) el(panels[i]).classList.remove("show");
+    if (state === "ready") {
+      el("g-title").textContent = data.title || "有一份礼物，在等你";
+      el("g-from").textContent = data.from || "";
+      el("g-code").textContent = data.code || "";
+      el("g-note").textContent = data.note || "";
+      el("btnOpen").href = data.link || "#";
+      el("panel-ready").classList.add("show");
+    } else if (state === "done") {
+      el("panel-done").classList.add("show");
+    } else {
+      el("panel-prepare").classList.add("show");
+    }
+  }
+
+  function openEnvelope(){
+    if (opened) return;
+    opened = true;
+    el("envelope").classList.remove("breathe");
+    document.body.classList.add("opened");
+    setTimeout(function(){
+      el("envWrap").style.display = "none";
+      render();
+    }, 420);
+  }
+
+  function load(){
+    if (location.protocol === "file:") { state = data.state; return Promise.resolve(data); }
+    return fetch("data.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("bad status"); return r.json(); })
+      .then(function(d){
+        var prev = state;
+        data = d;
+        state = d.state || "preparing";
+        if (opened) render();
+        if (opened && prev === "preparing" && state === "ready") toast("礼物到了，可以领了");
+        return d;
+      })
+      .catch(function(){ return data; });
+  }
+
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copy(text, okMsg){
+    function done(ok){
+      if (ok) toast(okMsg || "已复制，去淘宝粘贴即可");
+      else toast("复制没成功，请长按页面文字手动复制");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  el("envelope").addEventListener("click", openEnvelope);
+  el("envelope").addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
+  });
+  el("btnCopyRaw").addEventListener("click", function(){ copy(data.raw, "领取信息已复制，打开淘宝即可"); });
+  el("btnCopyLink").addEventListener("click", function(){ copy(data.link, "链接已复制"); });
+
+  var colors = ["#e7b2a4","#e6c58f","#d9b7a0","#eac2b0"];
+  for (var k = 0; k < 9; k++) {
+    var p = document.createElement("span");
+    p.className = "petal";
+    var size = 7 + (k * 5) % 9;
+    p.style.left = (4 + k * 11) + "%";
+    p.style.width = size + "px";
+    p.style.height = size + "px";
+    p.style.background = colors[k % colors.length];
+    p.style.opacity = "0.5";
+    p.style.animationDuration = (11 + (k * 3) % 9) + "s";
+    p.style.animationDelay = (-k * 2.3) + "s";
+    document.body.appendChild(p);
+  }
+
+  load();
+  setInterval(function(){
+    if (document.visibilityState === "visible") load();
+  }, 8000);
+})();
+</script>
+</body>
+</html>
