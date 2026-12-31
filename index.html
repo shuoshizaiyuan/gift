@@ -7,7 +7,11 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <title>有一份礼物，在等你</title>
-<link rel="preload" as="image" href="img/breads.webp" type="image/webp">
+<link rel="preload" as="image" href="img/b1.webp" type="image/webp">
+<link rel="preload" as="image" href="img/b2.webp" type="image/webp">
+<link rel="preload" as="image" href="img/b3.webp" type="image/webp">
+<link rel="preload" as="image" href="img/b4.webp" type="image/webp">
+<link rel="preload" as="image" href="img/b5.webp" type="image/webp">
 <style>
   :root{
     --bg:#f6eee1; --card:#fffdf8; --ink:#33292a; --sub:#8a7a70;
@@ -163,26 +167,35 @@
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
   }
 
-  /* ---------- 欧包贴纸 · 揭开动画 ---------- */
-  .peel{
-    position:relative; margin:0 -12px 14px; border-radius:16px; overflow:hidden;
-    background:#fbf4e6;
-  }
-  .peel picture{display:block;}
-  .peel-img{
-    display:block; width:100%; height:auto;
-    filter:drop-shadow(0 8px 12px rgba(140,90,45,.18));
-  }
+  /* ---------- 欧包贴纸 · 逐个从角落撕开 ---------- */
+  .peel-wrap{margin:2px -10px 14px;}
+  .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
+  .peel-row + .peel-row{margin-top:12px;}
+  .peel-item{position:relative; border-radius:14px;}
+  .peel-row.top .peel-item{flex:0 0 46%;}
+  .peel-row.bot .peel-item{flex:0 0 30%;}
+  .peel-item picture{display:block;}
+  .peel-item img{display:block; width:100%; height:auto;
+    filter:drop-shadow(0 6px 9px rgba(140,90,45,.18));}
   .peel-cover{
-    position:absolute; inset:0; border-radius:16px;
-    background:linear-gradient(180deg,#fdf7ea 0%, #f8e9cf 100%);
-    box-shadow:inset 0 0 0 1.5px #f0e0c4, inset 0 -18px 22px -14px rgba(150,100,50,.28);
-    transform-origin:50% 100%;
-    animation:peelUp 1.9s cubic-bezier(.55,.06,.3,1) .55s forwards;
+    position:absolute; inset:0; border-radius:14px;
+    background:linear-gradient(160deg,#fdf7ea 0%, #f5e4c9 100%);
+    box-shadow:inset 0 0 0 1.5px #f0e0c4;
+    -webkit-mask-image:linear-gradient(135deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
+    mask-image:linear-gradient(135deg, #000 0%, #000 47%, rgba(0,0,0,0) 53%);
+    -webkit-mask-size:260% 260%; mask-size:260% 260%;
+    -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+    -webkit-mask-position:0% 0%; mask-position:0% 0%;
+    animation:peelOff 1.05s cubic-bezier(.45,.05,.35,1) forwards;
   }
-  @keyframes peelUp{
-    0%{transform:translateY(0) rotate(0deg);}
-    100%{transform:translateY(-110%) rotate(-3deg);}
+  .peel-row.top .peel-item:nth-child(1) .peel-cover{animation-delay:.45s;}
+  .peel-row.top .peel-item:nth-child(2) .peel-cover{animation-delay:.82s;}
+  .peel-row.bot .peel-item:nth-child(1) .peel-cover{animation-delay:1.19s;}
+  .peel-row.bot .peel-item:nth-child(2) .peel-cover{animation-delay:1.56s;}
+  .peel-row.bot .peel-item:nth-child(3) .peel-cover{animation-delay:1.93s;}
+  @keyframes peelOff{
+    0%{-webkit-mask-position:0% 0%; mask-position:0% 0%; transform:translate(0,0) rotate(0deg);}
+    100%{-webkit-mask-position:100% 100%; mask-position:100% 100%; transform:translate(4%,4%) rotate(1.5deg);}
   }
 
   #toast{
@@ -287,16 +300,23 @@
       + '</section>';
   }
 
+  function stickerItem(n){
+    return '<div class="peel-item">'
+         +   '<picture>'
+         +     '<source srcset="img/b' + n + '.webp" type="image/webp">'
+         +     '<img src="img/b' + n + '.png" alt="" width="380" decoding="async">'
+         +   '</picture>'
+         +   '<i class="peel-cover" aria-hidden="true"></i>'
+         + '</div>';
+  }
+
   function render(){
     var gifts = (data && data.gifts) || [];
     var page = (data && data.page) || {};
     var html = '<section class="panel show">'
-             + '<div class="peel">'
-             +   '<picture>'
-             +     '<source srcset="img/breads.webp" type="image/webp">'
-             +     '<img class="peel-img" src="img/breads.png" alt="" width="760" height="356" decoding="async">'
-             +   '</picture>'
-             +   '<div class="peel-cover" aria-hidden="true"></div>'
+             + '<div class="peel-wrap">'
+             +   '<div class="peel-row top">' + stickerItem(1) + stickerItem(2) + '</div>'
+             +   '<div class="peel-row bot">' + stickerItem(3) + stickerItem(4) + stickerItem(5) + '</div>'
              + '</div>'
              + '<h1>' + esc(page.title || "有一份礼物，在等你") + '</h1>'
              + (page.from ? '<p class="from">' + esc(page.from) + '</p>' : '')
@@ -366,8 +386,12 @@
     }
   }
 
-  document.addEventListener("click", function(e){
+  document.addEventListener("animationend", function(e){
     var t = e.target;
+    if (t && t.classList && t.classList.contains("peel-cover")) t.style.display = "none";
+  });
+
+  document.addEventListener("click", function(e){    var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest("[data-refresh]")) {
       load(true).then(function(){ toast("已刷新"); });
