@@ -109,7 +109,7 @@
     font-size:25px; line-height:1.45; margin:0 0 6px; letter-spacing:1px;
   }
   .from{font-size:13px; color:var(--sub); margin:0 0 4px;}
-  .rule{display:flex; align-items:center; gap:12px; margin:18px 0 16px; color:#d8c4a4; font-size:12px;}
+  .rule{display:flex; align-items:center; gap:12px; margin:16px 0 0; color:#d8c4a4; font-size:12px;}
   .rule::before,.rule::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--line));}
   .rule::after{background:linear-gradient(90deg, var(--line), transparent);}
 
@@ -267,13 +267,11 @@
   function render(){
     var gifts = (data && data.gifts) || [];
     var page = (data && data.page) || {};
-    var html = '';
-    if (gifts.length > 1) {
-      html += '<section class="panel show">'
-            + '<h1>' + esc(page.title || "有一份礼物，在等你") + '</h1>'
-            + (page.from ? '<p class="from">' + esc(page.from) + '</p>' : '')
-            + '</section>';
-    }
+    var html = '<section class="panel show">'
+             + '<h1>' + esc(page.title || "有一份礼物，在等你") + '</h1>'
+             + (page.from ? '<p class="from">' + esc(page.from) + '</p>' : '')
+             + '<div class="rule">✦</div>'
+             + '</section>';
     for (var i = 0; i < gifts.length; i++) html += giftCard(gifts[i], i);
     el("content").innerHTML = html;
     if (page.title) document.title = page.title;
