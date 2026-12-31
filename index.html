@@ -194,18 +194,20 @@
   <div class="envelope-wrap" id="envWrap">
     <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="拆开信封">
       <div class="paper"></div>
-      <div class="letter-peek">见字如面</div>
+      <div class="letter-peek" id="letterPeek">见字如面</div>
       <div class="pocket"></div>
       <div class="flap"></div>
-      <div class="seal">礼</div>
+      <div class="seal" id="seal">礼</div>
     </div>
-    <div class="tap-hint">轻触拆开</div>
+    <div class="tap-hint" id="tapHint">轻触拆开</div>
   </div>
   <div id="content"></div>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 04:20","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制整段信息，打开淘宝会自动识别","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","state":"ready","name":"","stickers":[1,2,3,4,5],"code":"DJFAA","passcode":"","link":"https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD","raw":"送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开 淘宝App自动识别"}]}</script>
 <script>
 (function(){
   "use strict";
@@ -222,11 +224,41 @@
     ]
   };
 
-  var data = FALLBACK;
+  var inline = null;
+  try { inline = JSON.parse(document.getElementById("page-data").textContent); } catch (e) { inline = null; }
+  var data = (inline && inline.gifts) ? normalize(inline) : FALLBACK;
   var opened = false;
-  var lastKey = "";
+  var lastKey = JSON.stringify(data);
   var toastTimer = null;
   var el = function(id){ return document.getElementById(id); };
+
+  /* 页面固定文案：全部可由 data.json 的 page 字段覆盖，改字只动 data.json，不动这里 */
+  var TX = {
+    codeLabel: "礼物提取码",
+    codeTip: "复制整段信息，打开淘宝会自动识别",
+    passLabel: "安全口令",
+    steps: ["点下面按钮，复制领取信息", "打开淘宝 App，等它自动弹出礼物", "没弹的话，把提取码或链接粘贴进搜索框"],
+    copyText: "复制领取信息",
+    copyOk: "领取信息已复制，打开淘宝即可",
+    waitTitle: "还在准备中",
+    waitTip: "过一会儿再来看看",
+    refreshText: "刷新看看",
+    letterText: "见字如面",
+    sealText: "礼",
+    tapText: "轻触拆开",
+    defaultTitle: "有一份礼物，在等你"
+  };
+  function tx(k){
+    var p = (data && data.page) || {};
+    var v = p[k];
+    if (v == null || v === "" || (Object.prototype.toString.call(v) === "[object Array]" && !v.length)) return TX[k];
+    return v;
+  }
+  function applyEnvelopeText(){
+    el("letterPeek").textContent = tx("letterText");
+    el("seal").textContent = tx("sealText");
+    el("tapHint").textContent = tx("tapText");
+  }
 
   function toast(msg){
     var t = el("toast");
@@ -257,22 +289,23 @@
       }
       if (g.name) html += '<div class="gift-name">' + esc(g.name) + '</div>';
       html += '<div class="code-box">'
-            +   '<div class="code-label">礼物提取码</div>'
+            +   '<div class="code-label">' + esc(tx("codeLabel")) + '</div>'
             +   '<div class="code-value">' + esc(g.code) + '</div>'
-            +   '<div class="code-tip">复制整段信息，打开淘宝会自动识别</div>'
+            +   '<div class="code-tip">' + esc(tx("codeTip")) + '</div>'
             + '</div>';
       if (g.passcode) {
         html += '<div class="pass-box">'
-              +   '<div class="code-label">安全口令</div>'
+              +   '<div class="code-label">' + esc(tx("passLabel")) + '</div>'
               +   '<div class="pass-value">' + esc(g.passcode) + '</div>'
               + '</div>';
       }
-      html += '<ul class="steps">'
-            +   '<li><span class="n">1</span><span>点下面按钮，复制领取信息</span></li>'
-            +   '<li><span class="n">2</span><span>打开淘宝 App，等它自动弹出礼物</span></li>'
-            +   '<li><span class="n">3</span><span>没弹的话，把提取码或链接粘贴进搜索框</span></li>'
-            + '</ul>'
-            + '<button class="btn primary" type="button" data-copy="' + idx + '">复制领取信息</button>'
+      var steps = tx("steps");
+      html += '<ul class="steps">';
+      for (var si = 0; si < steps.length; si++) {
+        html += '<li><span class="n">' + (si + 1) + '</span><span>' + esc(steps[si]) + '</span></li>';
+      }
+      html += '</ul>'
+            + '<button class="btn primary" type="button" data-copy="' + idx + '">' + esc(tx("copyText")) + '</button>'
             + '</div>';
       return html;
     }
@@ -286,9 +319,9 @@
       +   '</svg>'
       + '</div>'
       + (g.name ? '<div class="gift-name">' + esc(g.name) + '</div>' : '')
-      + '<div class="wait-title">还在准备中</div>'
-      + '<p class="from">过一会儿再来看看</p>'
-      + '<button class="btn ghost" type="button" data-refresh="1">刷新看看</button>'
+      + '<div class="wait-title">' + esc(tx("waitTitle")) + '</div>'
+      + '<p class="from">' + esc(tx("waitTip")) + '</p>'
+      + '<button class="btn ghost" type="button" data-refresh="1">' + esc(tx("refreshText")) + '</button>'
       + '</div>';
   }
 
@@ -481,13 +514,14 @@
     var gifts = (data && data.gifts) || [];
     var page = (data && data.page) || {};
     var html = '<section class="panel show">'
-             + '<h1>' + esc(page.title || "有一份礼物，在等你") + '</h1>'
+             + '<h1>' + esc(page.title || tx("defaultTitle")) + '</h1>'
              + (page.from ? '<p class="from">' + esc(page.from) + '</p>' : '')
              + '<div class="rule">✦</div>';
     for (var i = 0; i < gifts.length; i++) html += giftCard(gifts[i], i);
     html += '</section>';
     el("content").innerHTML = html;
-    if (page.title) document.title = page.title;
+    document.title = page.title || tx("defaultTitle");
+    applyEnvelopeText();
     setupStickers();
   }
 
@@ -518,6 +552,7 @@
       .then(function(r){ if (!r.ok) throw new Error("bad status"); return r.json(); })
       .then(function(d){
         data = normalize(d);
+        applyEnvelopeText();
         var key = JSON.stringify(data);
         if (opened && (force || key !== lastKey)) { lastKey = key; render(); }
         return data;
@@ -560,7 +595,7 @@
     if (!btn) return;
     var idx = parseInt(btn.getAttribute("data-copy"), 10);
     var g = (data.gifts || [])[idx];
-    if (g) copy(g.raw, "领取信息已复制，打开淘宝即可");
+    if (g) copy(g.raw, tx("copyOk"));
   });
 
   el("envelope").addEventListener("click", openEnvelope);
@@ -583,6 +618,7 @@
     document.body.appendChild(p);
   }
 
+  applyEnvelopeText();
   load();
 })();
 </script>
