@@ -207,7 +207,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 04:20","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制整段信息，打开淘宝会自动识别","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","state":"ready","name":"","stickers":[1,2,3,4,5],"code":"DJFAA","passcode":"","link":"https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD","raw":"送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开 淘宝App自动识别"}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 18:00","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制整段信息，打开淘宝会自动识别","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"","from":"","state":"ready","name":"","stickers":[1,2,3,4,5],"code":"DJFAA","passcode":"","link":"https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD","raw":"送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开 淘宝App自动识别"},{"id":"g2","title":"","from":"","state":"prepare","name":"","stickers":[1,2,3,4,5],"code":"","passcode":"","link":"","raw":""},{"id":"g3","title":"","from":"","state":"prepare","name":"","stickers":[1,2,3,4,5],"code":"","passcode":"","link":"","raw":""}]}</script>
 <script>
 (function(){
   "use strict";
@@ -231,6 +231,16 @@
   var lastKey = JSON.stringify(data);
   var toastTimer = null;
   var el = function(id){ return document.getElementById(id); };
+  /* 三枚二维码固定指向 ?g=1 / ?g=2 / ?g=3；不带参数默认第 1 份（老二维码只出 1 号），?g=all 显示全部（本地预览用） */
+  var SLOT = 1;
+  (function(){
+    var m = /[?&]g=([A-Za-z0-9]+)/.exec(location.search);
+    if (!m) return;
+    var v = m[1].toLowerCase();
+    if (v === "all") { SLOT = 0; return; }
+    var n = parseInt(v, 10);
+    SLOT = (n > 0 && n < 100) ? n : 1;
+  })();
 
   /* 页面固定文案：全部可由 data.json 的 page 字段覆盖，改字只动 data.json，不动这里 */
   var TX = {
@@ -511,16 +521,29 @@
     if (stkRaf) { cancelAnimationFrame(stkRaf); stkRaf = 0; }
     STK = [];
     stkStart = 0;
-    var gifts = (data && data.gifts) || [];
     var page = (data && data.page) || {};
+    var all = (data && data.gifts) || [];
+    /* 槽位：SLOT>0 只显示第 SLOT 份礼物（二维码 ?g=1/2/3 各自对应）；SLOT=0 显示全部（预览用） */
+    var list = [], start = 0;
+    if (SLOT > 0) {
+      var one = all[SLOT - 1];
+      if (!one) one = { id: "g" + SLOT, state: "prepare", name: "", stickers: [], code: "", passcode: "", link: "", raw: "" };
+      list = [one];
+      start = SLOT - 1;
+    } else {
+      list = all;
+    }
+    var g0 = (SLOT > 0 && list[0]) ? list[0] : {};
+    var title = g0.title || page.title || tx("defaultTitle");
+    var from = g0.from || page.from || "";
     var html = '<section class="panel show">'
-             + '<h1>' + esc(page.title || tx("defaultTitle")) + '</h1>'
-             + (page.from ? '<p class="from">' + esc(page.from) + '</p>' : '')
+             + '<h1>' + esc(title) + '</h1>'
+             + (from ? '<p class="from">' + esc(from) + '</p>' : '')
              + '<div class="rule">✦</div>';
-    for (var i = 0; i < gifts.length; i++) html += giftCard(gifts[i], i);
+    for (var i = 0; i < list.length; i++) html += giftCard(list[i], start + i);
     html += '</section>';
     el("content").innerHTML = html;
-    document.title = page.title || tx("defaultTitle");
+    document.title = title;
     applyEnvelopeText();
     setupStickers();
   }
