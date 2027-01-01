@@ -2,7 +2,7 @@
   "page": {
     "title": "有一份礼物，在等你",
     "from": "—— 一个挂念你的人",
-    "updated": "2027-01-01 18:00",
+    "updated": "2027-01-01 23:40",
     "letterText": "见字如面",
     "sealText": "礼",
     "tapText": "轻触拆开",
@@ -23,39 +23,52 @@
   "gifts": [
     {
       "id": "g1",
-      "title": "",
+      "title": "代餐礼包",
       "from": "",
       "state": "ready",
-      "name": "",
-      "stickers": [1, 2, 3, 4, 5],
-      "code": "DJFAA",
-      "passcode": "",
-      "link": "https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD",
-      "raw": "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开 淘宝App自动识别"
+      "items": [
+        {
+          "name": "欧包",
+          "stickers": ["img/b1.webp", "img/b2.webp", "img/b3.webp", "img/b4.webp", "img/b5.webp"],
+          "bubble": "减肥也不怕，我们是低卡低脂！",
+          "code": "",
+          "passcode": "",
+          "link": "",
+          "raw": ""
+        },
+        {
+          "name": "贝果",
+          "stickers": ["img/bb1.webp", "img/bb2.webp", "img/bb3.webp", "img/bb4.webp", "img/bb5.webp"],
+          "bubble": "",
+          "code": "",
+          "passcode": "",
+          "link": "",
+          "raw": ""
+        },
+        {
+          "name": "酸奶",
+          "stickers": ["img/y1.webp"],
+          "bubble": "",
+          "code": "",
+          "passcode": "",
+          "link": "",
+          "raw": ""
+        }
+      ]
     },
     {
       "id": "g2",
       "title": "",
       "from": "",
       "state": "prepare",
-      "name": "",
-      "stickers": [1, 2, 3, 4, 5],
-      "code": "",
-      "passcode": "",
-      "link": "",
-      "raw": ""
+      "items": []
     },
     {
       "id": "g3",
       "title": "",
       "from": "",
       "state": "prepare",
-      "name": "",
-      "stickers": [1, 2, 3, 4, 5],
-      "code": "",
-      "passcode": "",
-      "link": "",
-      "raw": ""
+      "items": []
     }
   ]
 }
