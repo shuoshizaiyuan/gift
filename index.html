@@ -12,6 +12,12 @@
 <link rel="preload" as="image" href="img/b3.webp" type="image/webp">
 <link rel="preload" as="image" href="img/b4.webp" type="image/webp">
 <link rel="preload" as="image" href="img/b5.webp" type="image/webp">
+<link rel="preload" as="image" href="img/bb1.webp" type="image/webp">
+<link rel="preload" as="image" href="img/bb2.webp" type="image/webp">
+<link rel="preload" as="image" href="img/bb3.webp" type="image/webp">
+<link rel="preload" as="image" href="img/bb4.webp" type="image/webp">
+<link rel="preload" as="image" href="img/bb5.webp" type="image/webp">
+<link rel="preload" as="image" href="img/y1.webp" type="image/webp">
 <style>
   :root{
     --bg:#f6eee1; --card:#fffdf8; --ink:#33292a; --sub:#8a7a70;
@@ -119,6 +125,15 @@
   .rule::after{background:linear-gradient(90deg, var(--line), transparent);}
   .gift-block + .gift-block{border-top:1px solid var(--line); margin-top:20px; padding-top:20px;}
 
+  /* 分项标题（欧包 / 贝果 / 酸奶） */
+  .item-name{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    font-family:"Songti SC","STSong","SimSun",serif; font-weight:700;
+    font-size:18px; letter-spacing:4px; color:#7a5a3a; margin:0 0 10px; text-indent:4px;
+  }
+  .item-name::before,.item-name::after{content:""; width:28px; height:1px; background:linear-gradient(90deg, transparent, #e2cda9);}
+  .item-name::after{background:linear-gradient(90deg, #e2cda9, transparent);}
+
   .code-box{
     border:1px dashed #e2c9a0; background:#fdf7ea; border-radius:14px; padding:14px 12px 12px; margin-bottom:12px;
   }
@@ -168,15 +183,42 @@
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
   }
 
-  /* ---------- 欧包贴纸 · 从右下角掀起一个角（canvas 绘制，揭开前纯空白） ---------- */
+  /* ---------- 贴纸 · 从右下角掀起一个角（canvas 绘制，揭开前纯空白） ---------- */
   .peel-wrap{margin:0 -10px 14px;}
   .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
   .peel-row + .peel-row{margin-top:12px;}
   .peel-item{position:relative;}
   .peel-row.top .peel-item{flex:0 0 46%;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
+  .peel-row.one .peel-item{flex:0 0 86%;}
   /* 画布四周各留 100px 余量给掀起的角外溢（见 JS 的 STK_PAD），负外边距抵消，排版尺寸与原来一致 */
   .peel-item .stk{display:block; width:calc(100% * 580 / 380); height:auto; margin:calc(-100% * 100 / 380);}
+
+  /* ---------- 漫画气泡：揭开后冒出来讲话 ---------- */
+  .say{position:relative; width:84%; margin:0 auto 10px; cursor:pointer; opacity:0;}
+  .say.on{opacity:1; animation:sayPop .6s cubic-bezier(.24,1.5,.42,1) both;}
+  .say-inner{animation:sayBob 2.8s ease-in-out .66s infinite;}
+  .say svg{display:block; width:100%; height:auto; overflow:visible;}
+  .say .tb{transform-box:fill-box; transform-origin:center; opacity:0;}
+  .say.on .tb{animation:tbIn .44s cubic-bezier(.2,1.7,.4,1) both;}
+  .say.on .tb1{animation-delay:.3s;}
+  .say.on .tb2{animation-delay:.46s;}
+  .say-text{
+    position:absolute; left:13%; right:13%; top:15%; height:48%;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:13.5px; font-weight:700; line-height:1.45; color:#33292a; letter-spacing:.5px;
+    pointer-events:none;
+  }
+  .say-c{display:none; width:2px; height:1.05em; margin-left:2px; background:#33292a; border-radius:1px; flex:0 0 auto;}
+  .say.typing .say-c{display:inline-block; animation:caret .68s steps(1) infinite;}
+  @keyframes caret{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+  @keyframes sayPop{
+    0%{opacity:0; transform:translateY(10px) scale(.32) rotate(-5deg);}
+    62%{opacity:1; transform:translateY(-2px) scale(1.05) rotate(1.2deg);}
+    100%{opacity:1; transform:translateY(0) scale(1) rotate(0);}
+  }
+  @keyframes sayBob{0%,100%{transform:translateY(0) rotate(-.7deg);} 50%{transform:translateY(-4px) rotate(.7deg);}}
+  @keyframes tbIn{0%{opacity:0; transform:scale(.15);} 70%{opacity:1; transform:scale(1.18);} 100%{opacity:1; transform:scale(1);}}
 
   #toast{
     position:fixed; left:50%; bottom:44px; transform:translate(-50%, 20px); z-index:99;
@@ -207,7 +249,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 18:00","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制整段信息，打开淘宝会自动识别","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"","from":"","state":"ready","name":"","stickers":[1,2,3,4,5],"code":"DJFAA","passcode":"","link":"https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD","raw":"送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开 淘宝App自动识别"},{"id":"g2","title":"","from":"","state":"prepare","name":"","stickers":[1,2,3,4,5],"code":"","passcode":"","link":"","raw":""},{"id":"g3","title":"","from":"","state":"prepare","name":"","stickers":[1,2,3,4,5],"code":"","passcode":"","link":"","raw":""}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制整段信息，打开淘宝会自动识别","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"减肥也不怕，我们是低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -215,18 +257,19 @@
     page: { title: "有一份礼物，在等你", from: "—— 一个挂念你的人" },
     gifts: [
       {
-        id: "g1", state: "ready", name: "",
-        stickers: [1, 2, 3, 4, 5],
-        code: "DJFAA", passcode: "",
-        link: "https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD",
-        raw: "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开淘宝App自动识别"
+        id: "g1", title: "代餐礼包", state: "ready",
+        items: [
+          { name: "欧包", stickers: ["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"], bubble: "减肥也不怕，我们是低卡低脂！", code: "", passcode: "", link: "", raw: "" },
+          { name: "贝果", stickers: ["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"], bubble: "", code: "", passcode: "", link: "", raw: "" },
+          { name: "酸奶", stickers: ["img/y1.webp"], bubble: "", code: "", passcode: "", link: "", raw: "" }
+        ]
       }
     ]
   };
 
   var inline = null;
   try { inline = JSON.parse(document.getElementById("page-data").textContent); } catch (e) { inline = null; }
-  var data = (inline && inline.gifts) ? normalize(inline) : FALLBACK;
+  var data = (inline && inline.gifts && inline.gifts.length) ? normalize(inline) : FALLBACK;
   var opened = false;
   var lastKey = JSON.stringify(data);
   var toastTimer = null;
@@ -283,42 +326,93 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function giftCard(g, idx){
-    if (g.state === "ready") {
-      var html = '<div class="gift-block gift-card" data-idx="' + idx + '">';
-      var st = (g.stickers && g.stickers.length) ? g.stickers : null;
-      if (st) {
-        html += '<div class="peel-wrap">';
-        if (st.length <= 2) {
-          html += '<div class="peel-row top">' + st.map(stickerItem).join("") + '</div>';
-        } else {
-          html += '<div class="peel-row top">' + st.slice(0, 2).map(stickerItem).join("") + '</div>';
-          html += '<div class="peel-row bot">' + st.slice(2).map(stickerItem).join("") + '</div>';
-        }
-        html += '</div>';
+  /* 一个码（槽位）里可以放多件礼物（items）；也兼容旧的单件写法 */
+  function slotItems(g){
+    if (!g) return [];
+    if (g.items && g.items.length) return g.items;
+    if (g.state === "ready") return [{
+      name: g.name || "", stickers: g.stickers || [], bubble: g.bubble || "",
+      code: g.code || "", passcode: g.passcode || "", link: g.link || "", raw: g.raw || ""
+    }];
+    return [];
+  }
+
+  function stickerItem(src){
+    return '<div class="peel-item">'
+         +   '<canvas class="stk" data-src="' + esc(src) + '" width="580" height="440"></canvas>'
+         + '</div>';
+  }
+
+  /* 漫画气泡（云朵 + 两个小尾巴气泡） */
+  function sayHTML(text){
+    if (text && typeof text === "object") text = text.text || "";
+    text = String(text || "").trim();
+    if (!text) return "";
+    var svg = '<svg viewBox="0 0 300 152" aria-hidden="true">'
+      + '<g fill="#33292a">'
+      +   '<circle cx="58" cy="78" r="32"/><circle cx="96" cy="52" r="36"/><circle cx="148" cy="44" r="40"/>'
+      +   '<circle cx="200" cy="54" r="36"/><circle cx="244" cy="74" r="30"/><circle cx="212" cy="92" r="28"/>'
+      +   '<circle cx="90" cy="92" r="26"/><rect x="54" y="60" width="196" height="50" rx="24"/>'
+      + '</g>'
+      + '<g fill="#fffdf8">'
+      +   '<circle cx="58" cy="78" r="28"/><circle cx="96" cy="52" r="32"/><circle cx="148" cy="44" r="36"/>'
+      +   '<circle cx="200" cy="54" r="32"/><circle cx="244" cy="74" r="26"/><circle cx="212" cy="92" r="24"/>'
+      +   '<circle cx="90" cy="92" r="22"/><rect x="60" y="68" width="184" height="40" rx="20"/>'
+      + '</g>'
+      + '<g class="tb tb1"><circle cx="86" cy="124" r="11" fill="#33292a"/><circle cx="86" cy="124" r="7.5" fill="#fffdf8"/></g>'
+      + '<g class="tb tb2"><circle cx="63" cy="140" r="7.5" fill="#33292a"/><circle cx="63" cy="140" r="4.5" fill="#fffdf8"/></g>'
+      + '</svg>';
+    return '<div class="say" data-say="' + esc(text) + '" role="button" tabindex="0" aria-label="' + esc(text) + '">'
+      + '<div class="say-inner">' + svg
+      + '<div class="say-text"><span class="say-t"></span><span class="say-c" aria-hidden="true"></span></div>'
+      + '</div></div>';
+  }
+
+  function itemBlock(it, gIdx, iIdx, bIdx){
+    var html = '<div class="gift-block item-block" data-b="' + bIdx + '" data-idx="' + iIdx + '">';
+    if (it.name) html += '<div class="item-name">' + esc(it.name) + '</div>';
+    if (it.bubble) html += sayHTML(it.bubble);
+    var st = (it.stickers && it.stickers.length) ? it.stickers : null;
+    if (st) {
+      html += '<div class="peel-wrap">';
+      if (st.length === 1) {
+        html += '<div class="peel-row one">' + st.map(stickerItem).join("") + '</div>';
+      } else if (st.length === 2) {
+        html += '<div class="peel-row top">' + st.map(stickerItem).join("") + '</div>';
+      } else {
+        html += '<div class="peel-row top">' + st.slice(0, 2).map(stickerItem).join("") + '</div>';
+        html += '<div class="peel-row bot">' + st.slice(2).map(stickerItem).join("") + '</div>';
       }
-      if (g.name) html += '<div class="gift-name">' + esc(g.name) + '</div>';
+      html += '</div>';
+    }
+    var hasInfo = !!(it.code || it.link || it.raw);
+    if (it.code) {
       html += '<div class="code-box">'
             +   '<div class="code-label">' + esc(tx("codeLabel")) + '</div>'
-            +   '<div class="code-value">' + esc(g.code) + '</div>'
+            +   '<div class="code-value">' + esc(it.code) + '</div>'
             +   '<div class="code-tip">' + esc(tx("codeTip")) + '</div>'
             + '</div>';
-      if (g.passcode) {
-        html += '<div class="pass-box">'
-              +   '<div class="code-label">' + esc(tx("passLabel")) + '</div>'
-              +   '<div class="pass-value">' + esc(g.passcode) + '</div>'
-              + '</div>';
-      }
+    }
+    if (it.passcode) {
+      html += '<div class="pass-box">'
+            +   '<div class="code-label">' + esc(tx("passLabel")) + '</div>'
+            +   '<div class="pass-value">' + esc(it.passcode) + '</div>'
+            + '</div>';
+    }
+    if (hasInfo) {
       var steps = tx("steps");
       html += '<ul class="steps">';
       for (var si = 0; si < steps.length; si++) {
         html += '<li><span class="n">' + (si + 1) + '</span><span>' + esc(steps[si]) + '</span></li>';
       }
-      html += '</ul>'
-            + '<button class="btn primary" type="button" data-copy="' + idx + '">' + esc(tx("copyText")) + '</button>'
-            + '</div>';
-      return html;
+      html += '</ul>';
     }
+    html += '<button class="btn primary" type="button" data-copy="' + gIdx + ':' + iIdx + '">' + esc(tx("copyText")) + '</button>'
+          + '</div>';
+    return html;
+  }
+
+  function prepBlock(g){
     return '<div class="gift-block">'
       + '<div class="state-icon" aria-hidden="true">'
       +   '<svg viewBox="0 0 64 64" width="56" height="56">'
@@ -328,17 +422,11 @@
       +     '<path d="M32 18c-4-8-14-6-11 0M32 18c4-8 14-6 11 0" fill="none" stroke="#c69a4b" stroke-width="2.5" stroke-linecap="round"/>'
       +   '</svg>'
       + '</div>'
-      + (g.name ? '<div class="gift-name">' + esc(g.name) + '</div>' : '')
+      + (g && g.name ? '<div class="gift-name">' + esc(g.name) + '</div>' : '')
       + '<div class="wait-title">' + esc(tx("waitTitle")) + '</div>'
       + '<p class="from">' + esc(tx("waitTip")) + '</p>'
       + '<button class="btn ghost" type="button" data-refresh="1">' + esc(tx("refreshText")) + '</button>'
       + '</div>';
-  }
-
-  function stickerItem(n){
-    return '<div class="peel-item">'
-         +   '<canvas class="stk" data-src="img/b' + n + '.webp" width="580" height="440"></canvas>'
-         + '</div>';
   }
 
   /* ---------- 贴纸掀起一个角 ---------- */
@@ -483,11 +571,15 @@
 
   function setupStickers(){
     var list = document.querySelectorAll("canvas.stk");
+    var lastBlock = null, blockSeq = -1, k = 0;
     for (var i = 0; i < list.length; i++) {
-      (function(cv, idx){
+      var cv0 = list[i];
+      var blk = cv0.closest ? cv0.closest(".item-block") : null;
+      if (blk !== lastBlock) { lastBlock = blk; blockSeq++; k = 0; }
+      (function(cv, delay){
         var img = new Image();
         var st = { cv: cv, img: img, ready: false, done: false, last: -1,
-                   delay: 0.5 + idx * 0.6, dur: 2.0,
+                   delay: delay, dur: 2.0,
                    mask: document.createElement("canvas"), flap: document.createElement("canvas") };
         STK.push(st);
         img.onload = function(){
@@ -513,12 +605,63 @@
           if (s && s.indexOf(".webp") > -1) img.src = s.replace(".webp", ".png");
         };
         img.src = cv.getAttribute("data-src");
-      })(list[i], i);
+      })(cv0, 0.45 + Math.max(0, blockSeq) * 0.32 + k * 0.55);
+      k++;
     }
+  }
+
+  /* ---------- 气泡开口说话（打字机 + 点击重播） ---------- */
+  var sayTimers = [];
+  function clearSayTimers(){
+    for (var i = 0; i < sayTimers.length; i++) { clearTimeout(sayTimers[i]); clearInterval(sayTimers[i]); }
+    sayTimers = [];
+  }
+  function typeSay(node, delay){
+    var text = node.getAttribute("data-say") || "";
+    var t = node.querySelector(".say-t");
+    if (!t) return;
+    t.textContent = "";
+    node.classList.remove("typing");
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { t.textContent = text; return; }
+    var tm = setTimeout(function(){
+      node.classList.add("typing");
+      var i = 0;
+      var iv = setInterval(function(){
+        i++;
+        t.textContent = text.slice(0, i);
+        if (i >= text.length) { clearInterval(iv); node.classList.remove("typing"); }
+      }, 88);
+      sayTimers.push(iv);
+    }, delay);
+    sayTimers.push(tm);
+  }
+  function setupSpeech(){
+    var list = document.querySelectorAll(".say");
+    for (var i = 0; i < list.length; i++) {
+      (function(node){
+        var tm = setTimeout(function(){
+          node.classList.add("on");
+          typeSay(node, 640);
+        }, 560);
+        sayTimers.push(tm);
+      })(list[i]);
+    }
+  }
+
+  function currentTitle(){
+    var all = (data && data.gifts) || [];
+    var page = (data && data.page) || {};
+    if (SLOT > 0) {
+      var one = all[SLOT - 1];
+      if (one && one.title) return one.title;
+    }
+    return page.title || tx("defaultTitle");
   }
 
   function render(){
     if (stkRaf) { cancelAnimationFrame(stkRaf); stkRaf = 0; }
+    clearSayTimers();
     STK = [];
     stkStart = 0;
     var page = (data && data.page) || {};
@@ -527,7 +670,7 @@
     var list = [], start = 0;
     if (SLOT > 0) {
       var one = all[SLOT - 1];
-      if (!one) one = { id: "g" + SLOT, state: "prepare", name: "", stickers: [], code: "", passcode: "", link: "", raw: "" };
+      if (!one) one = { id: "g" + SLOT, state: "prepare", title: "", from: "", items: [] };
       list = [one];
       start = SLOT - 1;
     } else {
@@ -540,12 +683,27 @@
              + '<h1>' + esc(title) + '</h1>'
              + (from ? '<p class="from">' + esc(from) + '</p>' : '')
              + '<div class="rule">✦</div>';
-    for (var i = 0; i < list.length; i++) html += giftCard(list[i], start + i);
+    var bIdx = 0;
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      var gi = start + i;
+      if (g.state === "ready") {
+        var items = slotItems(g);
+        if (!items.length) items = [{ name: "", stickers: [], code: "", passcode: "", link: "", raw: "" }];
+        for (var k = 0; k < items.length; k++) {
+          html += itemBlock(items[k], gi, k, bIdx);
+          bIdx++;
+        }
+      } else {
+        html += prepBlock(g);
+      }
+    }
     html += '</section>';
     el("content").innerHTML = html;
     document.title = title;
     applyEnvelopeText();
     setupStickers();
+    setupSpeech();
   }
 
   function openEnvelope(){
@@ -563,7 +721,7 @@
     if (d && d.code) {
       return {
         page: { title: d.title || "有一份礼物，在等你", from: d.from || "" },
-        gifts: [{ id: "g1", state: d.state || "ready", name: "", code: d.code, passcode: d.passcode || "", link: d.link || "", raw: d.raw || "" }]
+        gifts: [{ id: "g1", state: d.state || "ready", name: "", stickers: [], code: d.code, passcode: d.passcode || "", link: d.link || "", raw: d.raw || "" }]
       };
     }
     return FALLBACK;
@@ -576,6 +734,7 @@
       .then(function(d){
         data = normalize(d);
         applyEnvelopeText();
+        if (!opened) document.title = currentTitle();
         var key = JSON.stringify(data);
         if (opened && (force || key !== lastKey)) { lastKey = key; render(); }
         return data;
@@ -608,17 +767,40 @@
     }
   }
 
-  document.addEventListener("click", function(e){    var t = e.target;
+  document.addEventListener("click", function(e){
+    var t = e.target;
     if (!t || !t.closest) return;
+    var sayEl = t.closest(".say");
+    if (sayEl) {
+      if (!sayEl.classList.contains("on")) return;
+      clearSayTimers();
+      typeSay(sayEl, 0);
+      return;
+    }
     if (t.closest("[data-refresh]")) {
       load(true).then(function(){ toast("已刷新"); });
       return;
     }
     var btn = t.closest("[data-copy]");
     if (!btn) return;
-    var idx = parseInt(btn.getAttribute("data-copy"), 10);
-    var g = (data.gifts || [])[idx];
-    if (g) copy(g.raw, tx("copyOk"));
+    var key = String(btn.getAttribute("data-copy") || "0:0").split(":");
+    var g = (data.gifts || [])[parseInt(key[0], 10)];
+    var items = slotItems(g);
+    var it = items[parseInt(key[1] || "0", 10)];
+    if (!it) return;
+    var raw = String(it.raw || "").trim();
+    if (!raw) { toast("领取信息还没填，之后会更新上来"); return; }
+    copy(raw, tx("copyOk"));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var t = e.target;
+    if (t && t.closest && t.closest(".say")) {
+      e.preventDefault();
+      var sayEl = t.closest(".say");
+      if (sayEl.classList.contains("on")) { clearSayTimers(); typeSay(sayEl, 0); }
+    }
   });
 
   el("envelope").addEventListener("click", openEnvelope);
@@ -642,6 +824,7 @@
   }
 
   applyEnvelopeText();
+  document.title = currentTitle();
   load();
 })();
 </script>
