@@ -2,7 +2,7 @@
   "page": {
     "title": "有一份礼物，在等你",
     "from": "—— 一个挂念你的人",
-    "updated": "2027-01-01 04:20",
+    "updated": "2027-01-01 18:00",
     "letterText": "见字如面",
     "sealText": "礼",
     "tapText": "轻触拆开",
@@ -23,6 +23,8 @@
   "gifts": [
     {
       "id": "g1",
+      "title": "",
+      "from": "",
       "state": "ready",
       "name": "",
       "stickers": [1, 2, 3, 4, 5],
@@ -30,6 +32,30 @@
       "passcode": "",
       "link": "https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD",
       "raw": "送你一份礼物，请通过任一方式领取\n①去淘宝App搜索礼物提取码：DJFAA\n②点击礼物链接https://i.tb.cn/h.Q0qbZ3c?tk=l3K46HKpKTD\n③完整复制这条信息，打开 淘宝App自动识别"
+    },
+    {
+      "id": "g2",
+      "title": "",
+      "from": "",
+      "state": "prepare",
+      "name": "",
+      "stickers": [1, 2, 3, 4, 5],
+      "code": "",
+      "passcode": "",
+      "link": "",
+      "raw": ""
+    },
+    {
+      "id": "g3",
+      "title": "",
+      "from": "",
+      "state": "prepare",
+      "name": "",
+      "stickers": [1, 2, 3, 4, 5],
+      "code": "",
+      "passcode": "",
+      "link": "",
+      "raw": ""
     }
   ]
 }
