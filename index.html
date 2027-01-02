@@ -9,7 +9,7 @@
 <script>
 /* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
 (function(){
-  var __BUILD = "20270102-160932";
+  var __BUILD = "20270102-163334";
   try {
     if (!__BUILD || __BUILD.indexOf("__") === 0) return;
     var seen = 0;
@@ -208,15 +208,15 @@
     background:#fdf6e9; border:1px dashed #e6cfae; border-radius:10px; padding:8px 10px;
   }
 
-  /* ---------- 兑换券：和贴纸同一套“揭开”动效（先盖着 → 揭开），揭完换成真正的 <img>，微信里长按可直接「保存图片」 ---------- */
+  /* ---------- 兑换券：真正的 <img>，微信里长按可直接「保存图片」 ---------- */
   .vouch{margin:2px 0 2px;}
-  .peel-row.one.vouch-row .peel-item{flex:0 0 94%;}
-  .vouch-img{display:block; width:100%; height:auto; -webkit-touch-callout:default;}
+  .vouch-img{display:block; width:100%; height:auto; border-radius:14px; -webkit-touch-callout:default;}
   .vouch-tip{
-    display:none; margin-top:10px; font-size:12.5px; line-height:1.5; letter-spacing:.3px; color:#8a5a3a;
+    display:block; margin-top:10px; font-size:12.5px; line-height:1.5; letter-spacing:.3px; color:#8a5a3a;
     background:#fdf6e9; border:1px dashed #e6cfae; border-radius:10px; padding:8px 10px;
   }
-  .peel-wrap.done + .vouch-tip{display:block;}
+  /* 2/3 号页的静态贴纸：直接 <img>，不走 canvas、不玩掀角（避免卡顿、避免白屏） */
+  .stk-img{display:block; width:100%; height:auto; -webkit-touch-callout:default;}
 
   /* 准备中 */
   .state-icon{width:56px; height:56px; margin:6px auto 14px; display:block;}
@@ -323,7 +323,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"小甜水","from":"","state":"ready","app":"抖音","items":[{"name":"奶茶","stickers":["img/nn1.webp","img/nn2.webp","img/nn3.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"褚橙拿铁","stickers":["img/lt1.webp"],"small":true,"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"奶茶无门槛兑换券","stickers":[],"voucher":"img/v_nc.png","bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g3","title":"小羊兑换券","from":"","state":"ready","items":[{"name":"","stickers":[],"voucher":"img/v_sheep.png","bubble":"","code":"","passcode":"","link":"","raw":""}]}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"小甜水","from":"","state":"ready","app":"抖音","items":[{"name":"奶茶","stickers":["img/nn2.webp"],"small":true,"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"褚橙拿铁","stickers":["img/lt1.webp"],"small":true,"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"奶茶无门槛兑换券","stickers":[],"voucher":"img/v_nc.png","bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g3","title":"小羊兑换券","from":"","state":"ready","items":[{"name":"","stickers":[],"voucher":"img/v_sheep.png","bubble":"","code":"","passcode":"","link":"","raw":""}]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -423,7 +423,14 @@
     return [];
   }
 
-  function stickerItem(src){
+  function stickerItem(src, staticMode){
+    if (staticMode) {
+      var alt = "";
+      return '<div class="peel-item">'
+           +   '<img class="stk-img" src="' + esc(src) + '" alt="' + alt + '"'
+           +     ' onerror="if(this.src.indexOf(\'.webp\')>-1){this.src=this.src.replace(\'.webp\',\'.png\');}">'
+           + '</div>';
+    }
     return '<div class="peel-item">'
          +   '<canvas class="stk" data-src="' + esc(src) + '" width="580" height="440"></canvas>'
          + '</div>';
@@ -454,14 +461,14 @@
       + '</div></div>';
   }
 
-  function itemBlock(it, gIdx, iIdx, bIdx, showFinger, autoplay, gObj){
+  function itemBlock(it, gIdx, iIdx, bIdx, showFinger, staticMode, gObj){
     var html = '<section class="panel card show item-block" data-b="' + bIdx + '" data-idx="' + iIdx + '" style="animation-delay:' + (0.06 + bIdx * 0.09).toFixed(2) + 's">';
     if (it.name) html += '<div class="item-name">' + esc(it.name) + '</div>';
     if (it.bubble) html += sayHTML(it.bubble);
-    /* 贴纸与兑换券统一走同一套 peel-wrap：1 号页 role="button" 点一下揭开（只有 1 号页第一件带手指提示）；
-       2/3 号页 autoplay：划到眼前自动按序揭开（不再有“空白看不出有图”的问题） */
-    var wrapCls = 'peel-wrap ' + (autoplay ? 'autoplay' : 'unpeeled');
-    var wrapAttr = autoplay ? '' : ' role="button" tabindex="0"';
+    /* 1 号页：贴纸走 canvas“点一下揭开”（只有第一件带手指提示）；
+       2/3 号页（staticMode）：完全没有 canvas、没有揭开动画，直接输出 <img>，不卡、秒显示，点了就有反应 */
+    var wrapCls = 'peel-wrap unpeeled';
+    var wrapAttr = ' role="button" tabindex="0"';
     var finger = '';
     /* 手指提示只出现在 1 号页的第一件（欧包）：后面几件/后面两页用户已经会点了，不再提示 */
     if (showFinger) {
@@ -473,31 +480,49 @@
              +   '</svg>'
              + '</span>';
     }
-    /* 兑换券：和贴纸同一套“揭开”动效（画布）；揭完由 JS 换成真正的 <img>，可长按保存 */
+    /* 兑换券：1 号页走 canvas 揭开后换 <img>；静态页直接是 <img>，长按可保存 */
     if (it.voucher) {
-      html += '<div class="vouch">'
-            +   '<div class="' + wrapCls + '"' + wrapAttr + ' aria-label="点一下，揭开兑换券">'
-            +     finger
-            +     '<div class="peel-row one vouch-row"><div class="peel-item">'
-            +       '<canvas class="stk vstk" data-src="' + esc(it.voucher) + '" data-vouch="1" data-alt="' + esc(it.name || "兑换券") + '" width="580" height="440"></canvas>'
-            +     '</div></div>'
-            +   '</div>'
-            +   '<div class="vouch-tip">长按图片保存到相册</div>'
-            + '</div>';
+      if (staticMode) {
+        html += '<div class="vouch">'
+              +   '<img class="vouch-img" src="' + esc(it.voucher) + '" alt="' + esc(it.name || "兑换券") + '">'
+              +   '<div class="vouch-tip">长按图片保存到相册</div>'
+              + '</div>';
+      } else {
+        html += '<div class="vouch">'
+              +   '<div class="' + wrapCls + '"' + wrapAttr + ' aria-label="点一下，揭开兑换券">'
+              +     finger
+              +     '<div class="peel-row one vouch-row"><div class="peel-item">'
+              +       '<canvas class="stk vstk" data-src="' + esc(it.voucher) + '" data-vouch="1" data-alt="' + esc(it.name || "兑换券") + '" width="580" height="440"></canvas>'
+              +     '</div></div>'
+              +   '</div>'
+              +   '<div class="vouch-tip">长按图片保存到相册</div>'
+              + '</div>';
+      }
     }
     var st = (it.stickers && it.stickers.length) ? it.stickers : null;
     if (st) {
-      html += '<div class="' + wrapCls + '"' + wrapAttr + ' aria-label="' + (autoplay ? '礼物图片' : '点一下，揭开贴纸') + '">';
-      html += finger;
-      if (st.length === 1) {
-        html += '<div class="peel-row one' + (it.small ? ' sm' : '') + '">' + st.map(stickerItem).join("") + '</div>';
-      } else if (st.length === 2) {
-        html += '<div class="peel-row top">' + st.map(stickerItem).join("") + '</div>';
+      if (staticMode) {
+        if (st.length === 1) {
+          html += '<div class="peel-row one' + (it.small ? ' sm' : '') + '">' + st.map(function(s){ return stickerItem(s, true); }).join("") + '</div>';
+        } else if (st.length === 2) {
+          html += '<div class="peel-row top">' + st.map(function(s){ return stickerItem(s, true); }).join("") + '</div>';
+        } else {
+          html += '<div class="peel-row top">' + st.slice(0, 2).map(function(s){ return stickerItem(s, true); }).join("") + '</div>';
+          html += '<div class="peel-row bot">' + st.slice(2).map(function(s){ return stickerItem(s, true); }).join("") + '</div>';
+        }
       } else {
-        html += '<div class="peel-row top">' + st.slice(0, 2).map(stickerItem).join("") + '</div>';
-        html += '<div class="peel-row bot">' + st.slice(2).map(stickerItem).join("") + '</div>';
+        html += '<div class="' + wrapCls + '"' + wrapAttr + ' aria-label="点一下，揭开贴纸">';
+        html += finger;
+        if (st.length === 1) {
+          html += '<div class="peel-row one' + (it.small ? ' sm' : '') + '">' + st.map(function(s){ return stickerItem(s); }).join("") + '</div>';
+        } else if (st.length === 2) {
+          html += '<div class="peel-row top">' + st.map(function(s){ return stickerItem(s); }).join("") + '</div>';
+        } else {
+          html += '<div class="peel-row top">' + st.slice(0, 2).map(function(s){ return stickerItem(s); }).join("") + '</div>';
+          html += '<div class="peel-row bot">' + st.slice(2).map(function(s){ return stickerItem(s); }).join("") + '</div>';
+        }
+        html += '</div>';
       }
-      html += '</div>';
     }
     var hasInfo = !!(it.code || it.link || it.raw);
     if (it.code) {
@@ -746,25 +771,8 @@
   }
 
   var autoIO = null;
-  /* 2/3 号页没有手指提示：贴纸和兑换券划到眼前就自动按序揭开 */
-  function observeAutoGroups(){
-    if (autoIO) { try { autoIO.disconnect(); } catch (e) {} autoIO = null; }
-    var groups = document.querySelectorAll(".peel-wrap.autoplay");
-    if (!groups.length) return;
-    if (!("IntersectionObserver" in window)) {
-      for (var i = 0; i < groups.length; i++) peelGroup(groups[i]);
-      return;
-    }
-    autoIO = new IntersectionObserver(function(entries){
-      for (var i = 0; i < entries.length; i++) {
-        if (!entries[i].isIntersecting) continue;
-        var grp = entries[i].target;
-        autoIO.unobserve(grp);
-        peelGroup(grp);
-      }
-    }, { threshold: 0.18 });
-    for (var j = 0; j < groups.length; j++) autoIO.observe(groups[j]);
-  }
+  /* 2/3 号页现在直接输出 <img>（无 canvas、无自动揭开），这里留空函数避免旧调用报错 */
+  function observeAutoGroups(){}
 
   function setupStickers(){
     var list = document.querySelectorAll("canvas.stk");
