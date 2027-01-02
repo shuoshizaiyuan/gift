@@ -9,7 +9,7 @@
 <script>
 /* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
 (function(){
-  var __BUILD = "20270102-095835";
+  var __BUILD = "20270102-123932";
   try {
     if (!__BUILD || __BUILD.indexOf("__") === 0) return;
     var seen = 0;
@@ -311,7 +311,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"减肥也不怕，我们是低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"再减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -321,7 +321,7 @@
       {
         id: "g1", title: "代餐礼包", state: "ready",
         items: [
-          { name: "欧包", stickers: ["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"], bubble: "减肥也不怕，我们是低卡低脂！", code: "", passcode: "", link: "", raw: "" },
+          { name: "欧包", stickers: ["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"], bubble: "再减肥也没有关系，我们低卡低脂！", code: "", passcode: "", link: "", raw: "" },
           { name: "贝果", stickers: ["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"], bubble: "", code: "", passcode: "", link: "", raw: "" },
           { name: "酸奶", stickers: ["img/y1.webp"], bubble: "", code: "", passcode: "", link: "", raw: "" }
         ]
@@ -437,14 +437,17 @@
     if (it.bubble) html += sayHTML(it.bubble);
     var st = (it.stickers && it.stickers.length) ? it.stickers : null;
     if (st) {
-      html += '<div class="peel-wrap unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">'
-           +   '<span class="peel-finger" aria-hidden="true">'
-           +     '<svg viewBox="0 0 24 24">'
-           +       '<g transform="rotate(225 12 12)">'
-           +         '<path fill="#b0664a" d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/>'
-           +       '</g>'
-           +     '</svg>'
-           +   '</span>';
+      html += '<div class="peel-wrap unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">';
+      /* 手指提示只出现在第一组（欧包）：后面几组用户已经会点了，不再重复提示 */
+      if (bIdx === 0) {
+        html += '<span class="peel-finger" aria-hidden="true">'
+             +    '<svg viewBox="0 0 24 24">'
+             +      '<g transform="rotate(225 12 12)">'
+             +        '<path fill="#b0664a" d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/>'
+             +      '</g>'
+             +    '</svg>'
+             +  '</span>';
+      }
       if (st.length === 1) {
         html += '<div class="peel-row one">' + st.map(stickerItem).join("") + '</div>';
       } else if (st.length === 2) {
