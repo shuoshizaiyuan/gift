@@ -9,7 +9,7 @@
 <script>
 /* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
 (function(){
-  var __BUILD = "20270102-173009";
+  var __BUILD = "20270102-213857";
   try {
     if (!__BUILD || __BUILD.indexOf("__") === 0) return;
     var seen = 0;
@@ -34,7 +34,7 @@
 <title>有一份礼物，在等你</title>
 <!-- 只预加载当前二维码那一页要用的图片（映射表由 build_page.py 按 data.json 生成）：
      以前不分页面把 1 号页 11 张贴纸全预加载，2/3 号页白等 290KB；自己的图反而等点了信封才开始下 -->
-<script>window.__SLOT_IMGS = {"1":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp","img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp","img/y1.webp"],"2":["img/nn2.webp","img/lt1.webp","img/v_nc.jpg"],"3":["img/v_sheep.jpg"]};</script>
+<script>window.__SLOT_IMGS = {"1":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp","img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp","img/y1.webp"],"2":["img/aroma_oil.webp","img/aroma_set.webp"],"3":["img/v_sheep.jpg"]};</script>
 <script>
 (function(){
   try {
@@ -246,6 +246,8 @@
   .peel-row + .peel-row{margin-top:12px;}
   .peel-item{position:relative;}
   .peel-row.top .peel-item{flex:0 0 46%;}
+  /* 底部对齐（精油+整组这种高低不一的组合用：小瓶站在左下角，与大图底部齐平） */
+  .peel-row.base{align-items:flex-end;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
   .peel-row.one .peel-item{flex:0 0 86%;}
   /* 单张但要小一号（如拿铁杯）：和 1 号页两列排的贴纸同宽，清晰不糊 */
@@ -338,7 +340,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"小甜水","from":"","state":"ready","app":"抖音","items":[{"name":"奶茶","stickers":["img/nn2.webp"],"small":true,"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"褚橙拿铁","stickers":["img/lt1.webp"],"small":true,"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"奶茶无门槛兑换券","stickers":[],"voucher":"img/v_nc.jpg","bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g3","title":"小羊兑换券","from":"","state":"ready","items":[{"name":"","stickers":[],"voucher":"img/v_sheep.jpg","bubble":"","code":"","passcode":"","link":"","raw":""}]}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"无火香薰礼盒","from":"","state":"ready","app":"抖音","items":[{"name":"","stickers":["img/aroma_oil.webp","img/aroma_set.webp"],"w":[8,79],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g3","title":"小羊兑换券","from":"","state":"ready","items":[{"name":"","stickers":[],"voucher":"img/v_sheep.jpg","bubble":"","code":"","passcode":"","link":"","raw":""}]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -438,8 +440,9 @@
     return [];
   }
 
-  function stickerItem(src){
-    return '<div class="peel-item">'
+  function stickerItem(src, w){
+    if (typeof w !== "number" || !(w > 0)) w = 0;
+    return '<div class="peel-item"' + (w ? ' style="flex:0 0 ' + w + '%"' : '') + '>'
          +   '<canvas class="stk" data-src="' + esc(src) + '" width="580" height="440"></canvas>'
          + '</div>';
   }
@@ -505,12 +508,17 @@
       html += '<div class="' + wrapCls + '"' + wrapAttr + ' aria-label="点一下，揭开贴纸">';
       html += fingerHTML(fsty);
       if (st.length === 1) {
-        html += '<div class="peel-row one' + (it.small ? ' sm' : '') + '">' + st.map(stickerItem).join("") + '</div>';
+        html += '<div class="peel-row one' + (it.small ? ' sm' : '') + '">' + st.map(function(s){ return stickerItem(s); }).join("") + '</div>';
       } else if (st.length === 2) {
-        html += '<div class="peel-row top">' + st.map(stickerItem).join("") + '</div>';
+        /* it.w: 可空；两张时自定义各自宽度百分比（如 [7,80] 小精油+整组），不写沿用 46%+46% */
+        if (it.w && it.w.length === 2) {
+          html += '<div class="peel-row top base">' + st.map(function(s, k){ return stickerItem(s, it.w[k]); }).join("") + '</div>';
+        } else {
+          html += '<div class="peel-row top">' + st.map(function(s){ return stickerItem(s); }).join("") + '</div>';
+        }
       } else {
-        html += '<div class="peel-row top">' + st.slice(0, 2).map(stickerItem).join("") + '</div>';
-        html += '<div class="peel-row bot">' + st.slice(2).map(stickerItem).join("") + '</div>';
+        html += '<div class="peel-row top">' + st.slice(0, 2).map(function(s){ return stickerItem(s); }).join("") + '</div>';
+        html += '<div class="peel-row bot">' + st.slice(2).map(function(s){ return stickerItem(s); }).join("") + '</div>';
       }
       html += '</div>';
     }
