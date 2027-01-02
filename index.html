@@ -9,7 +9,7 @@
 <script>
 /* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
 (function(){
-  var __BUILD = "20270102-093707";
+  var __BUILD = "20270102-094512";
   try {
     if (!__BUILD || __BUILD.indexOf("__") === 0) return;
     var seen = 0;
@@ -215,47 +215,36 @@
     font-size:22px; margin:0 0 6px; letter-spacing:1px;
   }
 
-  /* ---------- 贴纸 · 从右下角掀起一个角（canvas 绘制，揭开前纯空白） ---------- */
-  .peel-wrap{margin:0 -10px 14px;}
+  /* ---------- 贴纸组 · 整组共用一个提示（右上角手指跳动），点一下整组按顺序揭开 ---------- */
+  .peel-wrap{position:relative; margin:0 -10px 14px; cursor:pointer; outline:none; -webkit-user-select:none; user-select:none;}
+  .peel-wrap.done{cursor:default;}
+  .peel-wrap:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:14px;}
   .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
   .peel-row + .peel-row{margin-top:12px;}
-  .peel-item{position:relative; cursor:pointer; outline:none; -webkit-user-select:none; user-select:none;}
-  .peel-item.done{cursor:default;}
-  .peel-item:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:12px;}
+  .peel-item{position:relative;}
   .peel-row.top .peel-item{flex:0 0 46%;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
   .peel-row.one .peel-item{flex:0 0 86%;}
   /* 画布四周各留 100px 余量给掀起的角外溢（见 JS 的 STK_PAD），负外边距抵消，排版尺寸与原来一致 */
   .peel-item .stk{display:block; width:calc(100% * 580 / 380); height:auto; margin:calc(-100% * 100 / 380); pointer-events:none;}
 
-  /* 未揭开前的“点一下”提示：小圆手 + 涟漪，点下去就消失 */
-  .peel-hint{
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:max-content;
-    display:flex; flex-direction:column; align-items:center; gap:7px;
-    pointer-events:none; opacity:0; transition:opacity .28s ease;
-  }
-  .peel-item.unpeeled .peel-hint{opacity:1;}
-  .peel-item.peeling .peel-hint{opacity:0;}
-  .peel-item.done .peel-hint{display:none;}
-  .peel-hint .tip{
-    position:relative; width:44px; height:44px; border-radius:50%;
-    background:rgba(255,253,248,.95); border:1px solid #e8d3b0;
+  /* 整组唯一的提示：卡片右上角，小圆手指 + 涟漪，轻轻点动；点过即淡出 */
+  .peel-finger{
+    position:absolute; right:2px; top:-12px; z-index:3; width:38px; height:38px; border-radius:50%;
+    background:rgba(255,253,248,.96); border:1px solid #e8d3b0;
     box-shadow:0 8px 16px -8px rgba(120,72,40,.5);
     display:flex; align-items:center; justify-content:center;
-    animation:tipTap 1.5s ease-in-out infinite;
+    pointer-events:none; animation:fingerTap 1.5s ease-in-out infinite;
+    transition:opacity .25s ease, transform .25s ease;
   }
-  .peel-hint .tip::after{
+  .peel-finger::after{
     content:""; position:absolute; inset:-5px; border-radius:50%;
     border:1.5px solid rgba(201,69,47,.42); animation:ripple 1.5s ease-out infinite;
   }
-  .peel-hint .tip svg{display:block;}
-  .peel-hint .tip-t{
-    font-size:11px; letter-spacing:2px; color:#9a8267; padding:2px 9px 2px 11px; border-radius:999px;
-    background:rgba(255,253,248,.9); border:1px solid #efe0c8; white-space:nowrap;
-  }
-  @keyframes tipTap{0%,100%{transform:translateY(0) scale(1);} 45%{transform:translateY(2px) scale(.94);} 60%{transform:translateY(0) scale(1.03);}}
-  @keyframes ripple{0%{transform:scale(.9); opacity:.8;} 100%{transform:scale(1.55); opacity:0;}}
+  .peel-finger svg{display:block;}
+  .peel-wrap.peeling .peel-finger, .peel-wrap.done .peel-finger{opacity:0; transform:scale(.7);}
+  @keyframes fingerTap{0%,100%{transform:translateY(0) scale(1);} 45%{transform:translateY(3px) scale(.92);} 60%{transform:translateY(0) scale(1.04);}}
+  @keyframes ripple{0%{transform:scale(.9); opacity:.8;} 100%{transform:scale(1.6); opacity:0;}}
 
   /* ---------- 漫画气泡：揭开后冒出来讲话 ---------- */
   .say{position:relative; width:84%; margin:0 auto; height:0; overflow:visible; cursor:pointer; opacity:0; pointer-events:none;}
@@ -402,19 +391,8 @@
   }
 
   function stickerItem(src){
-    return '<div class="peel-item unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">'
+    return '<div class="peel-item">'
          +   '<canvas class="stk" data-src="' + esc(src) + '" width="580" height="440"></canvas>'
-         +   '<span class="peel-hint" aria-hidden="true">'
-         +     '<span class="tip">'
-         +       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#b0664a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
-         +         '<path d="M9 11.2V6.4a1.25 1.25 0 0 1 2.5 0v4.4"/>'
-         +         '<path d="M11.5 10.8V5.4a1.25 1.25 0 0 1 2.5 0v5.2"/>'
-         +         '<path d="M14 10.6V6.6a1.25 1.25 0 0 1 2.5 0v6.2"/>'
-         +         '<path d="M16.5 12.8V11a1.25 1.25 0 0 1 2.5 0v4.2a5.2 5.2 0 0 0-5.2 5.2h-1.2a5 5 0 0 1-4.4-2.6l-3-5.3a1.3 1.3 0 0 1 2.1-1.5l1.7 1.9"/>'
-         +       '</svg>'
-         +     '</span>'
-         +     '<span class="tip-t">点一下</span>'
-         +   '</span>'
          + '</div>';
   }
 
@@ -449,7 +427,15 @@
     if (it.bubble) html += sayHTML(it.bubble);
     var st = (it.stickers && it.stickers.length) ? it.stickers : null;
     if (st) {
-      html += '<div class="peel-wrap">';
+      html += '<div class="peel-wrap unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">'
+           +   '<span class="peel-finger" aria-hidden="true">'
+           +     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#b0664a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+           +       '<path d="M9 11.2V6.4a1.25 1.25 0 0 1 2.5 0v4.4"/>'
+           +       '<path d="M11.5 10.8V5.4a1.25 1.25 0 0 1 2.5 0v5.2"/>'
+           +       '<path d="M14 10.6V6.6a1.25 1.25 0 0 1 2.5 0v6.2"/>'
+           +       '<path d="M16.5 12.8V11a1.25 1.25 0 0 1 2.5 0v4.2a5.2 5.2 0 0 0-5.2 5.2h-1.2a5 5 0 0 1-4.4-2.6l-3-5.3a1.3 1.3 0 0 1 2.1-1.5l1.7 1.9"/>'
+           +     '</svg>'
+           +   '</span>';
       if (st.length === 1) {
         html += '<div class="peel-row one">' + st.map(stickerItem).join("") + '</div>';
       } else if (st.length === 2) {
@@ -620,19 +606,39 @@
     ctx.restore();
   }
 
-  /* ---------- 贴纸：点一下才揭开（每张贴纸独立，不再自动播放） ---------- */
+  /* ---------- 贴纸：整组一个入口，点一下整组按顺序揭开 ---------- */
   function nowMs(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function reducedMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
   function peelSticker(st){
-    if (!st || !st.ready || st.done || st.playing) return;
-    if (st.wrap) { st.wrap.classList.remove("unpeeled"); st.wrap.classList.add("peeling"); }
+    if (!st) return;
+    if (!st.ready) { st.pending = true; return; }
+    if (st.done || st.playing) return;
     if (reducedMotion()) {
       st.last = 1; st.done = true; drawSticker(st, 1); finishPeel(st); return;
     }
     st.playing = true;
     st.t0 = nowMs();
     if (!stkRaf) stkRaf = requestAnimationFrame(tickStickers);
+  }
+
+  /* 整组入口：没点过才生效；点下去后组内贴纸每隔 0.38s 启动一张，自己逐个掀开 */
+  function peelGroup(group){
+    if (!group || group.__state) return;
+    var sts = group.__stk || [];
+    if (!sts.length) return;
+    group.__state = "peeling";
+    group.classList.remove("unpeeled");
+    group.classList.add("peeling");
+    group.setAttribute("aria-label", "揭开了");
+    var wait = 0;
+    for (var i = 0; i < sts.length; i++) {
+      (function(st, d){
+        if (d <= 0) peelSticker(st);
+        else setTimeout(function(){ peelSticker(st); }, d);
+      })(sts[i], wait);
+      wait += 380;
+    }
   }
 
   function tickStickers(now){
@@ -650,19 +656,20 @@
   }
 
   function finishPeel(st){
-    if (st.wrap) {
-      st.wrap.classList.remove("peeling");
-      st.wrap.classList.add("done");
-      st.wrap.setAttribute("aria-label", "已揭开");
-    }
-    var blk = st.blk;
-    if (!blk) return;
-    var all = blk.querySelectorAll("canvas.stk");
+    var group = st.group;
+    if (!group) return;
+    var all = group.querySelectorAll("canvas.stk");
     for (var i = 0; i < all.length; i++) {
       var s2 = all[i].__st;
       if (!s2 || !s2.done) return;
     }
-    revealSay(blk);
+    if (group.__state !== "done") {
+      group.__state = "done";
+      group.classList.remove("peeling");
+      group.classList.add("done");
+      group.setAttribute("aria-label", "已揭开");
+    }
+    revealSay(st.blk);
   }
 
   function setupStickers(){
@@ -670,13 +677,15 @@
     for (var i = 0; i < list.length; i++) {
       (function(cv){
         var wrap = cv.closest ? cv.closest(".peel-item") : null;
+        var group = cv.closest ? cv.closest(".peel-wrap") : null;
         var blk = cv.closest ? cv.closest(".item-block") : null;
         var img = new Image();
-        var st = { cv: cv, wrap: wrap, blk: blk, img: img, ready: false, done: false, playing: false,
+        var st = { cv: cv, wrap: wrap, group: group, blk: blk, img: img, ready: false, done: false, playing: false, pending: false,
                    t0: 0, last: -1, dur: 2.0,
                    mask: document.createElement("canvas"), flap: document.createElement("canvas") };
         cv.__st = st;
         if (wrap) wrap.__st = st;
+        if (group) { group.__stk = group.__stk || []; group.__stk.push(st); }
         STK.push(st);
         img.onload = function(){
           var w = img.naturalWidth, h = img.naturalHeight;
@@ -694,6 +703,7 @@
           st.fctx = st.flap.getContext("2d");
           st.ready = true;
           drawSticker(st, 0);
+          if (st.pending) { st.pending = false; peelSticker(st); }
         };
         img.onerror = function(){
           var s = cv.getAttribute("data-src");
@@ -881,11 +891,8 @@
   document.addEventListener("click", function(e){
     var t = e.target;
     if (!t || !t.closest) return;
-    var peelEl = t.closest(".peel-item");
-    if (peelEl) {
-      if (peelEl.__st) peelSticker(peelEl.__st);
-      return;
-    }
+    var peelGrp = t.closest(".peel-wrap");
+    if (peelGrp) { peelGroup(peelGrp); return; }
     var sayEl = t.closest(".say");
     if (sayEl) {
       if (!sayEl.classList.contains("on")) return;
@@ -898,7 +905,12 @@
       return;
     }
     var btn = t.closest("[data-copy]");
-    if (!btn) return;
+    if (!btn) {
+      /* 点到这张卡片的任意位置（按钮和气泡之外）也算点了“这一块”，触发整组揭开 */
+      var blk = t.closest(".item-block");
+      if (blk) { var pw = blk.querySelector(".peel-wrap"); if (pw) peelGroup(pw); }
+      return;
+    }
     var key = String(btn.getAttribute("data-copy") || "0:0").split(":");
     var g = (data.gifts || [])[parseInt(key[0], 10)];
     var items = slotItems(g);
@@ -913,10 +925,10 @@
     if (e.key !== "Enter" && e.key !== " ") return;
     var t = e.target;
     if (!t || !t.closest) return;
-    var peelEl = t.closest(".peel-item");
-    if (peelEl) {
+    var peelGrp = t.closest(".peel-wrap");
+    if (peelGrp) {
       e.preventDefault();
-      if (peelEl.__st) peelSticker(peelEl.__st);
+      peelGroup(peelGrp);
       return;
     }
     if (t.closest(".say")) {
