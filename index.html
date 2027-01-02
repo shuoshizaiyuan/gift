@@ -105,9 +105,12 @@
   /* ---------- 展开后的内容 ---------- */
   .panel{
     display:none; background:var(--card); border:1px solid var(--line); border-radius:22px;
-    box-shadow:var(--shadow); padding:28px 24px 24px; text-align:center;
-    position:relative; overflow:hidden; margin-bottom:18px;
+    box-shadow:var(--shadow); padding:24px 20px 20px; text-align:center;
+    position:relative; overflow:hidden;
   }
+  .cards{display:flex; flex-direction:column; gap:16px;}
+  /* 标题独立放在最上面，不裹在任何一张卡片里 */
+  .head{text-align:center; margin:2px 0 18px;}
   .panel.show{display:block; animation:rise .7s cubic-bezier(.2,.8,.2,1) both;}
   .panel::before{
     content:""; position:absolute; left:0; right:0; top:0; height:5px;
@@ -123,7 +126,6 @@
   .rule{display:flex; align-items:center; gap:12px; margin:14px 0 6px; color:#d8c4a4; font-size:12px;}
   .rule::before,.rule::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--line));}
   .rule::after{background:linear-gradient(90deg, var(--line), transparent);}
-  .gift-block + .gift-block{border-top:1px solid var(--line); margin-top:20px; padding-top:20px;}
 
   /* 分项标题（欧包 / 贝果 / 酸奶） */
   .item-name{
@@ -175,6 +177,11 @@
     margin-top:10px; padding:12px 16px; font-size:13.5px; font-weight:500;
     color:#8a6a45; background:#fdf6e9; border:1px solid #ecd9bd; box-shadow:none;
   }
+  /* 复制按钮下方的固定提示：复制后打开淘宝 */
+  .copy-tip{
+    margin-top:10px; font-size:12.5px; line-height:1.5; letter-spacing:.3px; color:#8a5a3a;
+    background:#fdf6e9; border:1px dashed #e6cfae; border-radius:10px; padding:8px 10px;
+  }
 
   /* 准备中 */
   .state-icon{width:56px; height:56px; margin:6px auto 14px; display:block;}
@@ -187,16 +194,47 @@
   .peel-wrap{margin:0 -10px 14px;}
   .peel-row{display:flex; justify-content:center; align-items:center; gap:10px;}
   .peel-row + .peel-row{margin-top:12px;}
-  .peel-item{position:relative;}
+  .peel-item{position:relative; cursor:pointer; outline:none; -webkit-user-select:none; user-select:none;}
+  .peel-item.done{cursor:default;}
+  .peel-item:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:12px;}
   .peel-row.top .peel-item{flex:0 0 46%;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
   .peel-row.one .peel-item{flex:0 0 86%;}
   /* 画布四周各留 100px 余量给掀起的角外溢（见 JS 的 STK_PAD），负外边距抵消，排版尺寸与原来一致 */
-  .peel-item .stk{display:block; width:calc(100% * 580 / 380); height:auto; margin:calc(-100% * 100 / 380);}
+  .peel-item .stk{display:block; width:calc(100% * 580 / 380); height:auto; margin:calc(-100% * 100 / 380); pointer-events:none;}
+
+  /* 未揭开前的“点一下”提示：小圆手 + 涟漪，点下去就消失 */
+  .peel-hint{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:max-content;
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    pointer-events:none; opacity:0; transition:opacity .28s ease;
+  }
+  .peel-item.unpeeled .peel-hint{opacity:1;}
+  .peel-item.peeling .peel-hint{opacity:0;}
+  .peel-item.done .peel-hint{display:none;}
+  .peel-hint .tip{
+    position:relative; width:44px; height:44px; border-radius:50%;
+    background:rgba(255,253,248,.95); border:1px solid #e8d3b0;
+    box-shadow:0 8px 16px -8px rgba(120,72,40,.5);
+    display:flex; align-items:center; justify-content:center;
+    animation:tipTap 1.5s ease-in-out infinite;
+  }
+  .peel-hint .tip::after{
+    content:""; position:absolute; inset:-5px; border-radius:50%;
+    border:1.5px solid rgba(201,69,47,.42); animation:ripple 1.5s ease-out infinite;
+  }
+  .peel-hint .tip svg{display:block;}
+  .peel-hint .tip-t{
+    font-size:11px; letter-spacing:2px; color:#9a8267; padding:2px 9px 2px 11px; border-radius:999px;
+    background:rgba(255,253,248,.9); border:1px solid #efe0c8; white-space:nowrap;
+  }
+  @keyframes tipTap{0%,100%{transform:translateY(0) scale(1);} 45%{transform:translateY(2px) scale(.94);} 60%{transform:translateY(0) scale(1.03);}}
+  @keyframes ripple{0%{transform:scale(.9); opacity:.8;} 100%{transform:scale(1.55); opacity:0;}}
 
   /* ---------- 漫画气泡：揭开后冒出来讲话 ---------- */
-  .say{position:relative; width:84%; margin:0 auto 10px; cursor:pointer; opacity:0;}
-  .say.on{opacity:1; animation:sayPop .6s cubic-bezier(.24,1.5,.42,1) both;}
+  .say{position:relative; width:84%; margin:0 auto; height:0; overflow:visible; cursor:pointer; opacity:0; pointer-events:none;}
+  .say.on{height:auto; margin:0 auto 10px; opacity:1; pointer-events:auto; animation:sayPop .6s cubic-bezier(.24,1.5,.42,1) both;}
   .say-inner{animation:sayBob 2.8s ease-in-out .66s infinite;}
   .say svg{display:block; width:100%; height:auto; overflow:visible;}
   .say .tb{transform-box:fill-box; transform-origin:center; opacity:0;}
@@ -249,7 +287,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制整段信息，打开淘宝会自动识别","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"减肥也不怕，我们是低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝，会自动弹出礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"减肥也不怕，我们是低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -292,7 +330,8 @@
     passLabel: "安全口令",
     steps: ["点下面按钮，复制领取信息", "打开淘宝 App，等它自动弹出礼物", "没弹的话，把提取码或链接粘贴进搜索框"],
     copyText: "复制领取信息",
-    copyOk: "领取信息已复制，打开淘宝即可",
+    copyTip: "复制后打开淘宝，会自动弹出礼物",
+    copyOk: "领取信息已复制，接下来打开淘宝",
     waitTitle: "还在准备中",
     waitTip: "过一会儿再来看看",
     refreshText: "刷新看看",
@@ -338,8 +377,19 @@
   }
 
   function stickerItem(src){
-    return '<div class="peel-item">'
+    return '<div class="peel-item unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">'
          +   '<canvas class="stk" data-src="' + esc(src) + '" width="580" height="440"></canvas>'
+         +   '<span class="peel-hint" aria-hidden="true">'
+         +     '<span class="tip">'
+         +       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#b0664a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+         +         '<path d="M9 11.2V6.4a1.25 1.25 0 0 1 2.5 0v4.4"/>'
+         +         '<path d="M11.5 10.8V5.4a1.25 1.25 0 0 1 2.5 0v5.2"/>'
+         +         '<path d="M14 10.6V6.6a1.25 1.25 0 0 1 2.5 0v6.2"/>'
+         +         '<path d="M16.5 12.8V11a1.25 1.25 0 0 1 2.5 0v4.2a5.2 5.2 0 0 0-5.2 5.2h-1.2a5 5 0 0 1-4.4-2.6l-3-5.3a1.3 1.3 0 0 1 2.1-1.5l1.7 1.9"/>'
+         +       '</svg>'
+         +     '</span>'
+         +     '<span class="tip-t">点一下</span>'
+         +   '</span>'
          + '</div>';
   }
 
@@ -369,7 +419,7 @@
   }
 
   function itemBlock(it, gIdx, iIdx, bIdx){
-    var html = '<div class="gift-block item-block" data-b="' + bIdx + '" data-idx="' + iIdx + '">';
+    var html = '<section class="panel card show item-block" data-b="' + bIdx + '" data-idx="' + iIdx + '" style="animation-delay:' + (0.06 + bIdx * 0.09).toFixed(2) + 's">';
     if (it.name) html += '<div class="item-name">' + esc(it.name) + '</div>';
     if (it.bubble) html += sayHTML(it.bubble);
     var st = (it.stickers && it.stickers.length) ? it.stickers : null;
@@ -408,12 +458,13 @@
       html += '</ul>';
     }
     html += '<button class="btn primary" type="button" data-copy="' + gIdx + ':' + iIdx + '">' + esc(tx("copyText")) + '</button>'
-          + '</div>';
+          + '<div class="copy-tip">' + esc(tx("copyTip")) + '</div>'
+          + '</section>';
     return html;
   }
 
   function prepBlock(g){
-    return '<div class="gift-block">'
+    return '<section class="panel card show item-block">'
       + '<div class="state-icon" aria-hidden="true">'
       +   '<svg viewBox="0 0 64 64" width="56" height="56">'
       +     '<rect x="12" y="26" width="40" height="28" rx="4" fill="#fdf3e2" stroke="#e2c9a0" stroke-width="2.5"/>'
@@ -426,7 +477,7 @@
       + '<div class="wait-title">' + esc(tx("waitTitle")) + '</div>'
       + '<p class="from">' + esc(tx("waitTip")) + '</p>'
       + '<button class="btn ghost" type="button" data-refresh="1">' + esc(tx("refreshText")) + '</button>'
-      + '</div>';
+      + '</section>';
   }
 
   /* ---------- 贴纸掀起一个角 ---------- */
@@ -544,43 +595,63 @@
     ctx.restore();
   }
 
-  function startStickers(){
-    if (stkRaf) return;
-    if (!stkStart) stkStart = (window.performance && performance.now) ? performance.now() : Date.now();
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      for (var i = 0; i < STK.length; i++) drawSticker(STK[i], 1);
-      return;
+  /* ---------- 贴纸：点一下才揭开（每张贴纸独立，不再自动播放） ---------- */
+  function nowMs(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function reducedMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+
+  function peelSticker(st){
+    if (!st || !st.ready || st.done || st.playing) return;
+    if (st.wrap) { st.wrap.classList.remove("unpeeled"); st.wrap.classList.add("peeling"); }
+    if (reducedMotion()) {
+      st.last = 1; st.done = true; drawSticker(st, 1); finishPeel(st); return;
     }
-    function loop(now){
-      var active = false;
-      for (var i = 0; i < STK.length; i++) {
-        var st = STK[i];
-        if (!st.ready || st.done) continue;
-        var t = (now - stkStart) / 1000 - st.delay;
-        t = t / st.dur;
-        if (t < 0) t = 0;
-        if (t >= 1) { t = 1; st.done = true; } else active = true;
-        if (t !== st.last) { st.last = t; drawSticker(st, t); }
-      }
-      if (active) stkRaf = requestAnimationFrame(loop);
-      else stkRaf = 0;
+    st.playing = true;
+    st.t0 = nowMs();
+    if (!stkRaf) stkRaf = requestAnimationFrame(tickStickers);
+  }
+
+  function tickStickers(now){
+    var active = false;
+    for (var i = 0; i < STK.length; i++) {
+      var st = STK[i];
+      if (!st.playing) continue;
+      var t = (now - st.t0) / 1000 / st.dur;
+      if (t < 0) t = 0;
+      if (t >= 1) { t = 1; st.playing = false; st.done = true; } else active = true;
+      if (t !== st.last) { st.last = t; drawSticker(st, t); }
+      if (st.done) finishPeel(st);
     }
-    stkRaf = requestAnimationFrame(loop);
+    stkRaf = active ? requestAnimationFrame(tickStickers) : 0;
+  }
+
+  function finishPeel(st){
+    if (st.wrap) {
+      st.wrap.classList.remove("peeling");
+      st.wrap.classList.add("done");
+      st.wrap.setAttribute("aria-label", "已揭开");
+    }
+    var blk = st.blk;
+    if (!blk) return;
+    var all = blk.querySelectorAll("canvas.stk");
+    for (var i = 0; i < all.length; i++) {
+      var s2 = all[i].__st;
+      if (!s2 || !s2.done) return;
+    }
+    revealSay(blk);
   }
 
   function setupStickers(){
     var list = document.querySelectorAll("canvas.stk");
-    var lastBlock = null, blockSeq = -1, k = 0;
     for (var i = 0; i < list.length; i++) {
-      var cv0 = list[i];
-      var blk = cv0.closest ? cv0.closest(".item-block") : null;
-      if (blk !== lastBlock) { lastBlock = blk; blockSeq++; k = 0; }
-      (function(cv, delay){
+      (function(cv){
+        var wrap = cv.closest ? cv.closest(".peel-item") : null;
+        var blk = cv.closest ? cv.closest(".item-block") : null;
         var img = new Image();
-        var st = { cv: cv, img: img, ready: false, done: false, last: -1,
-                   delay: delay, dur: 2.0,
+        var st = { cv: cv, wrap: wrap, blk: blk, img: img, ready: false, done: false, playing: false,
+                   t0: 0, last: -1, dur: 2.0,
                    mask: document.createElement("canvas"), flap: document.createElement("canvas") };
+        cv.__st = st;
+        if (wrap) wrap.__st = st;
         STK.push(st);
         img.onload = function(){
           var w = img.naturalWidth, h = img.naturalHeight;
@@ -598,19 +669,17 @@
           st.fctx = st.flap.getContext("2d");
           st.ready = true;
           drawSticker(st, 0);
-          startStickers();
         };
         img.onerror = function(){
           var s = cv.getAttribute("data-src");
           if (s && s.indexOf(".webp") > -1) img.src = s.replace(".webp", ".png");
         };
         img.src = cv.getAttribute("data-src");
-      })(cv0, 0.45 + Math.max(0, blockSeq) * 0.32 + k * 0.55);
-      k++;
+      })(list[i]);
     }
   }
 
-  /* ---------- 气泡开口说话（打字机 + 点击重播） ---------- */
+  /* ---------- 气泡开口说话（该件贴纸全部揭开后才冒出；打字机 + 点击重播） ---------- */
   var sayTimers = [];
   function clearSayTimers(){
     for (var i = 0; i < sayTimers.length; i++) { clearTimeout(sayTimers[i]); clearInterval(sayTimers[i]); }
@@ -636,16 +705,16 @@
     }, delay);
     sayTimers.push(tm);
   }
-  function setupSpeech(){
-    var list = document.querySelectorAll(".say");
-    for (var i = 0; i < list.length; i++) {
+  function revealSay(blk){
+    if (!blk || blk.__revealed) return;
+    var nodes = blk.querySelectorAll(".say");
+    if (!nodes.length) return;
+    blk.__revealed = true;
+    for (var i = 0; i < nodes.length; i++) {
       (function(node){
-        var tm = setTimeout(function(){
-          node.classList.add("on");
-          typeSay(node, 640);
-        }, 560);
-        sayTimers.push(tm);
-      })(list[i]);
+        node.classList.add("on");
+        typeSay(node, 420);
+      })(nodes[i]);
     }
   }
 
@@ -676,17 +745,19 @@
     } else {
       list = all;
     }
-    var g0 = (SLOT > 0 && list[0]) ? list[0] : {};
-    var title = g0.title || page.title || tx("defaultTitle");
-    var from = g0.from || page.from || "";
-    var html = '<section class="panel show">'
-             + '<h1>' + esc(title) + '</h1>'
-             + (from ? '<p class="from">' + esc(from) + '</p>' : '')
-             + '<div class="rule">✦</div>';
-    var bIdx = 0;
+    /* 标题独立放在最上面（不裹卡片），下面每件礼物各自一张卡片，不再合在一起 */
+    var html = '', bIdx = 0;
     for (var i = 0; i < list.length; i++) {
       var g = list[i];
       var gi = start + i;
+      var title = g.title || page.title || tx("defaultTitle");
+      var from = g.from || page.from || "";
+      html += '<header class="head">'
+            +   '<h1>' + esc(title) + '</h1>'
+            +   (from ? '<p class="from">' + esc(from) + '</p>' : '')
+            +   '<div class="rule">✦</div>'
+            + '</header>';
+      html += '<div class="cards">';
       if (g.state === "ready") {
         var items = slotItems(g);
         if (!items.length) items = [{ name: "", stickers: [], code: "", passcode: "", link: "", raw: "" }];
@@ -697,13 +768,12 @@
       } else {
         html += prepBlock(g);
       }
+      html += '</div>';
     }
-    html += '</section>';
     el("content").innerHTML = html;
-    document.title = title;
+    document.title = (SLOT > 0 && list[0] && list[0].title) ? list[0].title : (page.title || tx("defaultTitle"));
     applyEnvelopeText();
     setupStickers();
-    setupSpeech();
   }
 
   function openEnvelope(){
@@ -767,9 +837,30 @@
     }
   }
 
+  /* 复制内容 = 手填 raw（没有就用 提取码/口令/链接 拼）＋ 结尾固定带一句“复制后打开淘宝” */
+  function buildCopyText(it){
+    var raw = String(it.raw || "").trim();
+    if (!raw) {
+      var lines = [];
+      if (it.code) lines.push("提取码：" + it.code);
+      if (it.passcode) lines.push("安全口令：" + it.passcode);
+      if (it.link) lines.push(it.link);
+      raw = lines.join("\n");
+    }
+    if (!raw) return "";
+    var tip = tx("copyTip");
+    if (tip && raw.indexOf("打开淘宝") === -1) raw += "\n" + tip;
+    return raw;
+  }
+
   document.addEventListener("click", function(e){
     var t = e.target;
     if (!t || !t.closest) return;
+    var peelEl = t.closest(".peel-item");
+    if (peelEl) {
+      if (peelEl.__st) peelSticker(peelEl.__st);
+      return;
+    }
     var sayEl = t.closest(".say");
     if (sayEl) {
       if (!sayEl.classList.contains("on")) return;
@@ -788,7 +879,7 @@
     var items = slotItems(g);
     var it = items[parseInt(key[1] || "0", 10)];
     if (!it) return;
-    var raw = String(it.raw || "").trim();
+    var raw = buildCopyText(it);
     if (!raw) { toast("领取信息还没填，之后会更新上来"); return; }
     copy(raw, tx("copyOk"));
   });
@@ -796,7 +887,14 @@
   document.addEventListener("keydown", function(e){
     if (e.key !== "Enter" && e.key !== " ") return;
     var t = e.target;
-    if (t && t.closest && t.closest(".say")) {
+    if (!t || !t.closest) return;
+    var peelEl = t.closest(".peel-item");
+    if (peelEl) {
+      e.preventDefault();
+      if (peelEl.__st) peelSticker(peelEl.__st);
+      return;
+    }
+    if (t.closest(".say")) {
       e.preventDefault();
       var sayEl = t.closest(".say");
       if (sayEl.classList.contains("on")) { clearSayTimers(); typeSay(sayEl, 0); }
