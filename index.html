@@ -9,7 +9,7 @@
 <script>
 /* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
 (function(){
-  var __BUILD = "20270102-145822";
+  var __BUILD = "20270102-154946";
   try {
     if (!__BUILD || __BUILD.indexOf("__") === 0) return;
     var seen = 0;
@@ -233,6 +233,8 @@
   .peel-row.top .peel-item{flex:0 0 46%;}
   .peel-row.bot .peel-item{flex:0 0 30%;}
   .peel-row.one .peel-item{flex:0 0 86%;}
+  /* 单张但要小一号（如拿铁杯）：和 1 号页两列排的贴纸同宽，清晰不糊 */
+  .peel-row.one.sm .peel-item{flex:0 0 46%;}
   /* 画布四周各留 100px 余量给掀起的角外溢（见 JS 的 STK_PAD），负外边距抵消，排版尺寸与原来一致 */
   .peel-item .stk{display:block; width:calc(100% * 580 / 380); height:auto; margin:calc(-100% * 100 / 380); pointer-events:none;}
 
@@ -319,7 +321,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"小甜水","from":"","state":"ready","items":[{"name":"奶茶","stickers":["img/nn1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"拿铁","stickers":["img/lt1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"奶茶无门槛兑换券","stickers":[],"voucher":"img/v_nc.png","bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g3","title":"小羊兑换券","from":"","state":"ready","items":[{"name":"","stickers":[],"voucher":"img/v_sheep.png","bubble":"","code":"","passcode":"","link":"","raw":""}]}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"小甜水","from":"","state":"ready","items":[{"name":"奶茶","stickers":["img/nn1.webp","img/nn2.webp","img/nn3.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"拿铁","stickers":["img/lt1.webp"],"small":true,"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"奶茶无门槛兑换券","stickers":[],"voucher":"img/v_nc.png","bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g3","title":"小羊兑换券","from":"","state":"ready","items":[{"name":"","stickers":[],"voucher":"img/v_sheep.png","bubble":"","code":"","passcode":"","link":"","raw":""}]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -439,7 +441,7 @@
       + '</div></div>';
   }
 
-  function itemBlock(it, gIdx, iIdx, bIdx, showFinger){
+  function itemBlock(it, gIdx, iIdx, bIdx, showFinger, autoShow){
     var html = '<section class="panel card show item-block" data-b="' + bIdx + '" data-idx="' + iIdx + '" style="animation-delay:' + (0.06 + bIdx * 0.09).toFixed(2) + 's">';
     if (it.name) html += '<div class="item-name">' + esc(it.name) + '</div>';
     if (it.bubble) html += sayHTML(it.bubble);
@@ -452,8 +454,10 @@
     }
     var st = (it.stickers && it.stickers.length) ? it.stickers : null;
     if (st) {
-      html += '<div class="peel-wrap unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">';
-      /* 手指提示只出现在 1 号页的第一组（欧包）：后面几组/后面两页用户已经会点了，不再提示 */
+      html += autoShow
+            ? '<div class="peel-wrap done" aria-label="已揭开">'
+            : '<div class="peel-wrap unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">';
+      /* 手指提示只出现在 1 号页的第一件（欧包）：后面几件/后面两页用户已经会点了，不再提示 */
       if (showFinger) {
         html += '<span class="peel-finger" aria-hidden="true">'
              +    '<svg viewBox="0 0 24 24">'
@@ -464,7 +468,7 @@
              +  '</span>';
       }
       if (st.length === 1) {
-        html += '<div class="peel-row one">' + st.map(stickerItem).join("") + '</div>';
+        html += '<div class="peel-row one' + (it.small ? ' sm' : '') + '">' + st.map(stickerItem).join("") + '</div>';
       } else if (st.length === 2) {
         html += '<div class="peel-row top">' + st.map(stickerItem).join("") + '</div>';
       } else {
@@ -717,6 +721,8 @@
         if (wrap) wrap.__st = st;
         if (group) { group.__stk = group.__stk || []; group.__stk.push(st); }
         STK.push(st);
+        var autoDone = !!(group && group.classList && group.classList.contains("done"));
+        if (autoDone) group.__state = "done";
         img.onload = function(){
           var w = img.naturalWidth, h = img.naturalHeight;
           var W = w + STK_PAD * 2, H = h + STK_PAD * 2;
@@ -732,7 +738,8 @@
           st.ctx = cv.getContext("2d");
           st.fctx = st.flap.getContext("2d");
           st.ready = true;
-          drawSticker(st, 0);
+          if (autoDone) { st.done = true; st.last = 1; drawSticker(st, 1); }
+          else drawSticker(st, 0);
           if (st.pending) { st.pending = false; peelSticker(st); }
         };
         img.onerror = function(){
@@ -827,7 +834,7 @@
         var items = slotItems(g);
         if (!items.length) items = [{ name: "", stickers: [], code: "", passcode: "", link: "", raw: "" }];
         for (var k = 0; k < items.length; k++) {
-          html += itemBlock(items[k], gi, k, bIdx, gi === 0 && k === 0);
+          html += itemBlock(items[k], gi, k, bIdx, gi === 0 && k === 0, gi !== 0);
           bIdx++;
         }
       } else {
