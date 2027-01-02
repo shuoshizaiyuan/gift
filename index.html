@@ -9,7 +9,7 @@
 <script>
 /* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
 (function(){
-  var __BUILD = "20270102-124836";
+  var __BUILD = "20270102-145822";
   try {
     if (!__BUILD || __BUILD.indexOf("__") === 0) return;
     var seen = 0;
@@ -202,8 +202,16 @@
     margin-top:10px; padding:12px 16px; font-size:13.5px; font-weight:500;
     color:#8a6a45; background:#fdf6e9; border:1px solid #ecd9bd; box-shadow:none;
   }
-  /* 复制按钮下方的固定提示：复制后打开淘宝 */
+  /* 复制定提示：复制后打开淘宝 */
   .copy-tip{
+    margin-top:10px; font-size:12.5px; line-height:1.5; letter-spacing:.3px; color:#8a5a3a;
+    background:#fdf6e9; border:1px dashed #e6cfae; border-radius:10px; padding:8px 10px;
+  }
+
+  /* ---------- 兑换券：真正的 <img>（不是 canvas），微信里长按图片可以直接「保存图片」 ---------- */
+  .vouch{margin:2px 0 2px;}
+  .vouch-img{display:block; width:100%; height:auto; border-radius:14px; -webkit-touch-callout:default;}
+  .vouch-tip{
     margin-top:10px; font-size:12.5px; line-height:1.5; letter-spacing:.3px; color:#8a5a3a;
     background:#fdf6e9; border:1px dashed #e6cfae; border-radius:10px; padding:8px 10px;
   }
@@ -311,7 +319,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"在减肥也没有关系，我们低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"小甜水","from":"","state":"ready","items":[{"name":"奶茶","stickers":["img/nn1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"拿铁","stickers":["img/lt1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"奶茶无门槛兑换券","stickers":[],"voucher":"img/v_nc.png","bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g3","title":"小羊兑换券","from":"","state":"ready","items":[{"name":"","stickers":[],"voucher":"img/v_sheep.png","bubble":"","code":"","passcode":"","link":"","raw":""}]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -431,15 +439,22 @@
       + '</div></div>';
   }
 
-  function itemBlock(it, gIdx, iIdx, bIdx){
+  function itemBlock(it, gIdx, iIdx, bIdx, showFinger){
     var html = '<section class="panel card show item-block" data-b="' + bIdx + '" data-idx="' + iIdx + '" style="animation-delay:' + (0.06 + bIdx * 0.09).toFixed(2) + 's">';
     if (it.name) html += '<div class="item-name">' + esc(it.name) + '</div>';
     if (it.bubble) html += sayHTML(it.bubble);
+    /* 兑换券：直接是一张可长按保存的图片（不是 canvas，也不是贴纸） */
+    if (it.voucher) {
+      html += '<div class="vouch">'
+            +   '<img class="vouch-img" src="' + esc(it.voucher) + '" alt="' + esc(it.name || "兑换券") + '">'
+            +   '<div class="vouch-tip">长按图片保存到相册</div>'
+            + '</div>';
+    }
     var st = (it.stickers && it.stickers.length) ? it.stickers : null;
     if (st) {
       html += '<div class="peel-wrap unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">';
-      /* 手指提示只出现在第一组（欧包）：后面几组用户已经会点了，不再重复提示 */
-      if (bIdx === 0) {
+      /* 手指提示只出现在 1 号页的第一组（欧包）：后面几组/后面两页用户已经会点了，不再提示 */
+      if (showFinger) {
         html += '<span class="peel-finger" aria-hidden="true">'
              +    '<svg viewBox="0 0 24 24">'
              +      '<g transform="rotate(225 12 12)">'
@@ -480,9 +495,12 @@
       }
       html += '</ul>';
     }
-    html += '<button class="btn primary" type="button" data-copy="' + gIdx + ':' + iIdx + '">' + esc(tx("copyText")) + '</button>'
-          + '<div class="copy-tip">' + esc(tx("copyTip")) + '</div>'
-          + '</section>';
+    /* 兑换券不需要「复制领取信息 / 打开淘宝」，只留保存提示 */
+    if (!it.voucher) {
+      html += '<button class="btn primary" type="button" data-copy="' + gIdx + ':' + iIdx + '">' + esc(tx("copyText")) + '</button>'
+            + '<div class="copy-tip">' + esc(tx("copyTip")) + '</div>';
+    }
+    html += '</section>';
     return html;
   }
 
@@ -809,7 +827,7 @@
         var items = slotItems(g);
         if (!items.length) items = [{ name: "", stickers: [], code: "", passcode: "", link: "", raw: "" }];
         for (var k = 0; k < items.length; k++) {
-          html += itemBlock(items[k], gi, k, bIdx);
+          html += itemBlock(items[k], gi, k, bIdx, gi === 0 && k === 0);
           bIdx++;
         }
       } else {
