@@ -7,7 +7,8 @@
     "sealText": "礼",
     "tapText": "轻触拆开",
     "codeLabel": "礼物提取码",
-    "codeTip": "复制整段信息，打开淘宝会自动识别",
+    "codeTip": "复制后打开淘宝，会自动识别",
+    "copyTip": "复制后打开淘宝，会自动弹出礼物",
     "passLabel": "安全口令",
     "steps": [
       "点下面按钮，复制领取信息",
