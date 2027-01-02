@@ -59,17 +59,57 @@
     },
     {
       "id": "g2",
-      "title": "",
+      "title": "小甜水",
       "from": "",
-      "state": "prepare",
-      "items": []
+      "state": "ready",
+      "items": [
+        {
+          "name": "奶茶",
+          "stickers": ["img/nn1.webp"],
+          "bubble": "",
+          "code": "",
+          "passcode": "",
+          "link": "",
+          "raw": ""
+        },
+        {
+          "name": "拿铁",
+          "stickers": ["img/lt1.webp"],
+          "bubble": "",
+          "code": "",
+          "passcode": "",
+          "link": "",
+          "raw": ""
+        },
+        {
+          "name": "奶茶无门槛兑换券",
+          "stickers": [],
+          "voucher": "img/v_nc.png",
+          "bubble": "",
+          "code": "",
+          "passcode": "",
+          "link": "",
+          "raw": ""
+        }
+      ]
     },
     {
       "id": "g3",
-      "title": "",
+      "title": "小羊兑换券",
       "from": "",
-      "state": "prepare",
-      "items": []
+      "state": "ready",
+      "items": [
+        {
+          "name": "",
+          "stickers": [],
+          "voucher": "img/v_sheep.png",
+          "bubble": "",
+          "code": "",
+          "passcode": "",
+          "link": "",
+          "raw": ""
+        }
+      ]
     }
   ]
 }
