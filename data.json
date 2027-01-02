@@ -59,35 +59,15 @@
     },
     {
       "id": "g2",
-      "title": "小甜水",
+      "title": "无火香薰礼盒",
       "from": "",
       "state": "ready",
       "app": "抖音",
       "items": [
         {
-          "name": "奶茶",
-          "stickers": ["img/nn2.webp"],
-          "small": true,
-          "bubble": "",
-          "code": "",
-          "passcode": "",
-          "link": "",
-          "raw": ""
-        },
-        {
-          "name": "褚橙拿铁",
-          "stickers": ["img/lt1.webp"],
-          "small": true,
-          "bubble": "",
-          "code": "",
-          "passcode": "",
-          "link": "",
-          "raw": ""
-        },
-        {
-          "name": "奶茶无门槛兑换券",
-          "stickers": [],
-          "voucher": "img/v_nc.jpg",
+          "name": "",
+          "stickers": ["img/aroma_oil.webp", "img/aroma_set.webp"],
+          "w": [8, 79],
           "bubble": "",
           "code": "",
           "passcode": "",
