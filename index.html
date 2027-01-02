@@ -6,6 +6,31 @@
 <meta name="theme-color" content="#f6eee1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
+<script>
+/* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
+(function(){
+  var __BUILD = "20270102-093707";
+  try {
+    if (!__BUILD || __BUILD.indexOf("__") === 0) return;
+    var seen = 0;
+    try { seen = parseInt(sessionStorage.getItem("__gv_n") || "0", 10) || 0; } catch(e){}
+    if (seen >= 3) return;
+    var x = new XMLHttpRequest();
+    x.open("GET", "version.json?t=" + Date.now(), true);
+    x.onload = function(){
+      try {
+        var j = JSON.parse(x.responseText);
+        if (!j || !j.v || j.v === __BUILD) return;
+        try { sessionStorage.setItem("__gv_n", String(seen + 1)); } catch(e){}
+        var u = new URL(location.href);
+        u.searchParams.set("v", j.v);
+        location.replace(u.toString());
+      } catch(e){}
+    };
+    x.send();
+  } catch(e){}
+})();
+</script>
 <title>有一份礼物，在等你</title>
 <link rel="preload" as="image" href="img/b1.webp" type="image/webp">
 <link rel="preload" as="image" href="img/b2.webp" type="image/webp">
