@@ -9,7 +9,7 @@
 <script>
 /* 版本自检：旧页面缓存被打开时，自动带上新版本参数跳到最新版，避免“怎么扫都不变” */
 (function(){
-  var __BUILD = "20270102-094512";
+  var __BUILD = "20270102-095835";
   try {
     if (!__BUILD || __BUILD.indexOf("__") === 0) return;
     var seen = 0;
@@ -228,23 +228,33 @@
   /* 画布四周各留 100px 余量给掀起的角外溢（见 JS 的 STK_PAD），负外边距抵消，排版尺寸与原来一致 */
   .peel-item .stk{display:block; width:calc(100% * 580 / 380); height:auto; margin:calc(-100% * 100 / 380); pointer-events:none;}
 
-  /* 整组唯一的提示：卡片右上角，小圆手指 + 涟漪，轻轻点动；点过即淡出 */
+  /* 整组唯一的提示：卡片右上角，一根斜着点的食指（指尖朝左下、其余手指蜷着），点动 + 指尖涟漪；点过即淡出 */
   .peel-finger{
-    position:absolute; right:2px; top:-12px; z-index:3; width:38px; height:38px; border-radius:50%;
-    background:rgba(255,253,248,.96); border:1px solid #e8d3b0;
+    position:absolute; right:0; top:-14px; z-index:3; width:44px; height:44px; border-radius:50%;
+    background:#fdf4e6; border:1px solid #e8d3b0;
     box-shadow:0 8px 16px -8px rgba(120,72,40,.5);
     display:flex; align-items:center; justify-content:center;
-    pointer-events:none; animation:fingerTap 1.5s ease-in-out infinite;
+    pointer-events:none;
     transition:opacity .25s ease, transform .25s ease;
   }
   .peel-finger::after{
-    content:""; position:absolute; inset:-5px; border-radius:50%;
-    border:1.5px solid rgba(201,69,47,.42); animation:ripple 1.5s ease-out infinite;
+    content:""; position:absolute; left:39%; top:61%; width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:50%;
+    border:1.5px solid rgba(201,69,47,.55); animation:ripple 1.4s ease-out infinite;
   }
-  .peel-finger svg{display:block;}
+  .peel-finger svg{position:relative; z-index:1; display:block; width:36px; height:36px; animation:fingerTap 1.4s ease-in-out infinite;}
   .peel-wrap.peeling .peel-finger, .peel-wrap.done .peel-finger{opacity:0; transform:scale(.7);}
-  @keyframes fingerTap{0%,100%{transform:translateY(0) scale(1);} 45%{transform:translateY(3px) scale(.92);} 60%{transform:translateY(0) scale(1.04);}}
-  @keyframes ripple{0%{transform:scale(.9); opacity:.8;} 100%{transform:scale(1.6); opacity:0;}}
+  @keyframes fingerTap{
+    0%,100%{transform:translate(2.2px,-2.2px);}
+    36%{transform:translate(-2px,2px);}
+    50%{transform:translate(-.4px,.4px);}
+    68%{transform:translate(2.2px,-2.2px);}
+  }
+  @keyframes ripple{
+    0%,30%{transform:scale(.35); opacity:0;}
+    44%{opacity:.9;}
+    76%{transform:scale(1.55); opacity:0;}
+    100%{transform:scale(1.55); opacity:0;}
+  }
 
   /* ---------- 漫画气泡：揭开后冒出来讲话 ---------- */
   .say{position:relative; width:84%; margin:0 auto; height:0; overflow:visible; cursor:pointer; opacity:0; pointer-events:none;}
@@ -301,7 +311,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 内联数据快照：由 build_page.py 从 data.json 注入，首屏不再等 data.json 的第二次往返 -->
-<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝，会自动弹出礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，等它自动弹出礼物","没弹的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"减肥也不怕，我们是低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
+<script id="page-data" type="application/json">{"page":{"title":"有一份礼物，在等你","from":"—— 一个挂念你的人","updated":"2027-01-01 23:40","letterText":"见字如面","sealText":"礼","tapText":"轻触拆开","codeLabel":"礼物提取码","codeTip":"复制后打开淘宝，会自动识别","copyTip":"复制后打开淘宝领取礼物","passLabel":"安全口令","steps":["点下面按钮，复制领取信息","打开淘宝 App，领取礼物","没找到的话，把提取码或链接粘贴进搜索框"],"copyText":"复制领取信息","copyOk":"领取信息已复制，打开淘宝即可","waitTitle":"还在准备中","waitTip":"过一会儿再来看看","refreshText":"刷新看看"},"gifts":[{"id":"g1","title":"代餐礼包","from":"","state":"ready","items":[{"name":"欧包","stickers":["img/b1.webp","img/b2.webp","img/b3.webp","img/b4.webp","img/b5.webp"],"bubble":"减肥也不怕，我们是低卡低脂！","code":"","passcode":"","link":"","raw":""},{"name":"贝果","stickers":["img/bb1.webp","img/bb2.webp","img/bb3.webp","img/bb4.webp","img/bb5.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""},{"name":"酸奶","stickers":["img/y1.webp"],"bubble":"","code":"","passcode":"","link":"","raw":""}]},{"id":"g2","title":"","from":"","state":"prepare","items":[]},{"id":"g3","title":"","from":"","state":"prepare","items":[]}]}</script>
 <script>
 (function(){
   "use strict";
@@ -342,9 +352,9 @@
     codeLabel: "礼物提取码",
     codeTip: "复制整段信息，打开淘宝会自动识别",
     passLabel: "安全口令",
-    steps: ["点下面按钮，复制领取信息", "打开淘宝 App，等它自动弹出礼物", "没弹的话，把提取码或链接粘贴进搜索框"],
+    steps: ["点下面按钮，复制领取信息", "打开淘宝 App，领取礼物", "没找到的话，把提取码或链接粘贴进搜索框"],
     copyText: "复制领取信息",
-    copyTip: "复制后打开淘宝，会自动弹出礼物",
+    copyTip: "复制后打开淘宝领取礼物",
     copyOk: "领取信息已复制，接下来打开淘宝",
     waitTitle: "还在准备中",
     waitTip: "过一会儿再来看看",
@@ -429,11 +439,10 @@
     if (st) {
       html += '<div class="peel-wrap unpeeled" role="button" tabindex="0" aria-label="点一下，揭开贴纸">'
            +   '<span class="peel-finger" aria-hidden="true">'
-           +     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#b0664a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
-           +       '<path d="M9 11.2V6.4a1.25 1.25 0 0 1 2.5 0v4.4"/>'
-           +       '<path d="M11.5 10.8V5.4a1.25 1.25 0 0 1 2.5 0v5.2"/>'
-           +       '<path d="M14 10.6V6.6a1.25 1.25 0 0 1 2.5 0v6.2"/>'
-           +       '<path d="M16.5 12.8V11a1.25 1.25 0 0 1 2.5 0v4.2a5.2 5.2 0 0 0-5.2 5.2h-1.2a5 5 0 0 1-4.4-2.6l-3-5.3a1.3 1.3 0 0 1 2.1-1.5l1.7 1.9"/>'
+           +     '<svg viewBox="0 0 24 24">'
+           +       '<g transform="rotate(225 12 12)">'
+           +         '<path fill="#b0664a" d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/>'
+           +       '</g>'
            +     '</svg>'
            +   '</span>';
       if (st.length === 1) {
